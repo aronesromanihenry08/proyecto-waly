@@ -7,6 +7,15 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Redirigir cualquier otra ruta a index.html (Angular SPA)
+  # Nunca redirigir archivos estáticos (.js, .css, imágenes, fuentes) a index.html
+  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|json|map)$ [NC]
+
+  # Redirigir rutas de navegación a index.html (Angular SPA)
   RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
 </IfModule>
