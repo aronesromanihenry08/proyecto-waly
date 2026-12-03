@@ -3,5 +3,5 @@ export const environment = {
   apiUrl: 'http://localhost:8000/api',
   apiBaseUrl: 'http://localhost:8000',
   storageUrl: 'http://localhost:8000/storage',
-  googleClientId: '558874780703-v9c5odmkbrvpe5h5pcfdgiscnjjbj07r.apps.googleusercontent.com'
+  googleClientId: '439439439092-5hum3lsjqomn6nlv4tri44tuu3l7jh5u.apps.googleusercontent.com'
 };

@@ -3,5 +3,5 @@ export const environment = {
   apiUrl: 'https://api.waly.store/api',
   apiBaseUrl: 'https://api.waly.store',
   storageUrl: 'https://api.waly.store/storage',
-  googleClientId: '558874780703-v9c5odmkbrvpe5h5pcfdgiscnjjbj07r.apps.googleusercontent.com'
+  googleClientId: '439439439092-5hum3lsjqomn6nlv4tri44tuu3l7jh5u.apps.googleusercontent.com'
 };
