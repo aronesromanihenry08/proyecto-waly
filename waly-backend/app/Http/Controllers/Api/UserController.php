@@ -33,62 +33,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'role_id' => ['required', 'exists:roles,id'],
-        ]);
 
-        $user = User::create([
-            'name' => trim($validated['name']),
-            'email' => trim($validated['email']),
-            'password' => $validated['password'],
-            'role_id' => $validated['role_id'],
-        ]);
-
-        $user->load('role');
-
-        return response()->json([
-            'message' => 'Usuario creado correctamente.',
-            'data' => $user,
-        ], 201);
-    }
-
-    public function update(Request $request, User $user): JsonResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'password' => ['nullable', 'string', 'min:6'],
-            'role_id' => ['required', 'exists:roles,id'],
-        ]);
-
-        $data = [
-            'name' => trim($validated['name']),
-            'email' => trim($validated['email']),
-            'role_id' => $validated['role_id'],
-        ];
-
-        if (! empty($validated['password'])) {
-            $data['password'] = $validated['password'];
-        }
-
-        $user->update($data);
-        $user->load('role');
-
-        return response()->json([
-            'message' => 'Usuario actualizado correctamente.',
-            'data' => $user,
-        ]);
-    }
 
     public function destroy(User $user): JsonResponse
     {
@@ -102,6 +47,24 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'Usuario eliminado correctamente.',
+        ]);
+    }
+
+    public function toggleStatus(User $user): JsonResponse
+    {
+        if (auth('api')->id() === $user->id) {
+            return response()->json([
+                'message' => 'No puedes inhabilitar tu propio usuario.',
+            ], 422);
+        }
+
+        $user->update(['is_active' => !$user->is_active]);
+
+        $status = $user->is_active ? 'activado' : 'inhabilitado';
+
+        return response()->json([
+            'message' => "Usuario $status correctamente.",
+            'data' => $user->fresh('role'),
         ]);
     }
 }

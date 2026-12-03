@@ -1,14 +1,13 @@
 <?php
 
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,63 +16,59 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
+
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'error.middleware' => \App\Http\Middleware\ErrorMiddleware::class,
         ]);
     })
+
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Throwable $e, Request $request) {
-            if (! $request->is('api/*')) {
-                return null;
-            }
 
-            if ($e instanceof ValidationException) {
-                return null;
-            }
-
-            if ($e instanceof AuthenticationException) {
-                return response()->json([
-                    'message' => 'Unauthenticated.',
-                ], 401);
-            }
-
-            $userId = null;
-
-            try {
-                $user = auth('api')->user();
-                $userId = $user?->id;
-            } catch (\Throwable $authException) {
-                $userId = null;
-            }
+        $exceptions->render(function (Throwable $exception, Request $request) {
 
             try {
                 DB::table('error_logs')->insert([
-                    'message' => $e->getMessage(),
-                    'exception_class' => get_class($e),
-                    'file' => $e->getFile(),
-                    'line' => $e->getLine(),
+                    'message' => $exception->getMessage(),
+                    'exception_class' => get_class($exception),
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
                     'method' => $request->method(),
                     'url' => $request->fullUrl(),
-                    'payload' => json_encode($request->all(), JSON_UNESCAPED_UNICODE),
-                    'user_id' => $userId,
+                    'payload' => json_encode($request->all()),
+                    'user_id' => auth('api')->id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
-            } catch (\Throwable $loggingException) {
-                Log::error('No se pudo guardar el error en error_logs.', [
-                    'original_error' => $e->getMessage(),
-                    'logging_error' => $loggingException->getMessage(),
+            } catch (Throwable $e) {
+                Log::error('Error guardando log global', [
+                    'error' => $e->getMessage()
                 ]);
             }
 
-            $status = $e instanceof HttpExceptionInterface
-                ? $e->getStatusCode()
-                : 500;
+            $status = 500;
+
+            if ($exception instanceof \Illuminate\Auth\AuthenticationException) {
+                $status = 401;
+            } elseif ($exception instanceof \Illuminate\Validation\ValidationException) {
+                $status = $exception->status;
+            } elseif ($exception instanceof HttpExceptionInterface) {
+                $status = $exception->getStatusCode();
+            }
 
             return response()->json([
-                'message' => 'Ocurrió un error interno del servidor.',
-            ], $status >= 400 && $status < 500 ? $status : 500);
+                'message' => match ($status) {
+                    401 => 'No autenticado.',
+                    403 => 'No autorizado.',
+                    404 => 'Recurso no encontrado.',
+                    422 => 'Datos inválidos.',
+                    default => $status >= 500
+                        ? 'Error interno del servidor.'
+                        : 'Error en la solicitud.',
+                }
+            ], $status);
         });
+
     })
+
     ->create();

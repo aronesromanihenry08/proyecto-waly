@@ -23,6 +23,7 @@ class Product extends Model
         'price',
         'stock',
         'image',
+        'is_active',
     ];
 
     /**
@@ -34,6 +35,7 @@ class Product extends Model
         'category_id' => 'integer',
         'price' => 'decimal:2',
         'stock' => 'integer',
+        'is_active' => 'boolean',
     ];
 
     /**

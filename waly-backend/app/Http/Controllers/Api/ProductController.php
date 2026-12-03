@@ -13,11 +13,15 @@ class ProductController extends Controller
     /**
      * Lista todos los productos.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $products = Product::with('category')
-            ->orderByDesc('id')
-            ->get();
+        $query = Product::with('category')->orderByDesc('id');
+
+        if (!$request->has('all')) {
+            $query->where('is_active', true);
+        }
+
+        $products = $query->get();
 
         return response()->json([
             'data' => $products,
@@ -114,6 +118,20 @@ class ProductController extends Controller
         return response()->json([
             'message' => 'Producto actualizado correctamente.',
             'data' => $product,
+        ]);
+    }
+
+    /**
+     * Cambia el estado de activo/inactivo de un producto.
+     */
+    public function toggleStatus(Product $product): JsonResponse
+    {
+        $product->is_active = !$product->is_active;
+        $product->save();
+
+        return response()->json([
+            'message' => 'Estado del producto actualizado correctamente.',
+            'data' => $product
         ]);
     }
 

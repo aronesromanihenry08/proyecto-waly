@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Tymon\JWTAuth\JWTGuard;
 
 class AuthController extends Controller
@@ -20,14 +23,19 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
+            'phone' => ['required', 'numeric', 'digits_between:7,15'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'El nombre es obligatorio.',
             'email.required' => 'El correo es obligatorio.',
             'email.email' => 'El correo no es válido.',
             'email.unique' => 'El correo ya está registrado.',
+            'phone.required' => 'El teléfono es obligatorio.',
+            'phone.numeric' => 'El teléfono debe contener solo números.',
+            'phone.digits_between' => 'El teléfono debe tener entre 7 y 15 dígitos.',
             'password.required' => 'La contraseña es obligatoria.',
             'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
         // 🔥 Rol por defecto = cliente (role_id = 2)
@@ -38,20 +46,22 @@ class AuthController extends Controller
         $user = User::create([
             'name' => trim($validated['name']),
             'email' => trim($validated['email']),
+            'phone' => trim($validated['phone']),
             'password' => $validated['password'], // se hashea automáticamente
             'role_id' => $defaultRole?->id ?? 2,
         ]);
 
-        $token = Auth::guard('api')->login($user);
-
-        $user->load('role');
+        // Ya NO iniciamos sesión automáticamente.
+        // Simulamos envío de correo de verificación al log.
+        Log::info("=== CORREO DE VERIFICACIÓN ===");
+        Log::info("Para: {$user->email}");
+        Log::info("Asunto: Verifica tu cuenta en Bio Waly");
+        Log::info("Mensaje: Hola {$user->name}, por favor verifica tu correo para activar tu cuenta.");
+        Log::info("==============================");
 
         return response()->json([
-            'message' => 'Usuario registrado correctamente.',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'expires_in' => Auth::guard('api')->factory()->getTTL() * 60,
-            'user' => $user,
+            'message' => 'Usuario registrado. Por favor verifica tu correo.',
+            'requires_verification' => true
         ], 201);
     }
 
@@ -115,6 +125,85 @@ class AuthController extends Controller
         $guard = Auth::guard('api');
 
         return $this->respondWithToken($guard->refresh());
+    }
+
+    /**
+     * Solicitar recuperación de contraseña
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+        ], [
+            'email.required' => 'El correo es obligatorio.',
+            'email.email' => 'El correo no es válido.',
+            'email.exists' => 'No encontramos un usuario con ese correo electrónico.',
+        ]);
+
+        $email = $request->email;
+        $token = Str::random(64);
+
+        // Eliminar tokens anteriores
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        // Insertar nuevo token
+        DB::table('password_reset_tokens')->insert([
+            'email' => $email,
+            'token' => $token,
+            'created_at' => now(),
+        ]);
+
+        // Simular envío de correo escribiendo en el log
+        $resetUrl = env('APP_FRONTEND_URL', 'http://localhost:4200') . '/reset-password?token=' . $token . '&email=' . urlencode($email);
+        
+        Log::info("=== CORREO DE RECUPERACIÓN DE CONTRASEÑA ===");
+        Log::info("Para: {$email}");
+        Log::info("Enlace de recuperación: {$resetUrl}");
+        Log::info("==========================================");
+
+        return response()->json([
+            'message' => 'Te hemos enviado un enlace de recuperación por correo (revisa los logs).',
+        ]);
+    }
+
+    /**
+     * Restablecer contraseña
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+            'token' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.required' => 'La contraseña es obligatoria.',
+        ]);
+
+        $resetRecord = DB::table('password_reset_tokens')
+            ->where('email', $request->email)
+            ->where('token', $request->token)
+            ->first();
+
+        if (!$resetRecord) {
+            return response()->json([
+                'message' => 'El enlace de recuperación es inválido o ha expirado.',
+            ], 400);
+        }
+
+        // Actualizar contraseña
+        $user = User::where('email', $request->email)->first();
+        if ($user) {
+            $user->password = $request->password;
+            $user->save();
+        }
+
+        // Eliminar token
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        return response()->json([
+            'message' => 'Tu contraseña ha sido restablecida exitosamente.',
+        ]);
     }
 
     protected function respondWithToken(string $token): JsonResponse

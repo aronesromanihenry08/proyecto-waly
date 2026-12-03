@@ -13,11 +13,15 @@ class CategoryController extends Controller
     /**
      * Lista todas las categorías.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $categories = Category::query()
-            ->orderBy('id', 'asc')
-            ->get();
+        $query = Category::query()->orderBy('id', 'asc');
+
+        if (!$request->has('all')) {
+            $query->where('is_active', true);
+        }
+
+        $categories = $query->get();
 
         return response()->json([
             'data' => $categories,
@@ -68,6 +72,26 @@ class CategoryController extends Controller
         return response()->json([
             'message' => 'Categoría actualizada correctamente.',
             'data' => $category,
+        ]);
+    }
+
+    /**
+     * Cambia el estado de activo/inactivo de una categoría.
+     * Inhabilita también en cascada sus productos si se deshabilita la categoría.
+     */
+    public function toggleStatus(Category $category): JsonResponse
+    {
+        $category->is_active = !$category->is_active;
+        $category->save();
+
+        if (!$category->is_active) {
+            // Inhabilitar en cascada
+            $category->products()->update(['is_active' => false]);
+        }
+
+        return response()->json([
+            'message' => 'Estado de la categoría actualizado correctamente.',
+            'data' => $category
         ]);
     }
 

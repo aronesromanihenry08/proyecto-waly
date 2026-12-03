@@ -18,6 +18,14 @@ class Category extends Model
         'name',
         'slug',
         'description', // 👈 IMPORTANTE
+        'is_active',
+    ];
+
+    /**
+     * Conversión de tipos.
+     */
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     /**
