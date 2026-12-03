@@ -1,0 +1,95 @@
+<section class="w-full bg-[#f8f9fa] min-h-screen py-16">
+  <div class="max-w-6xl mx-auto px-4 md:px-8">
+
+    <div class="mb-6">
+      <a
+        routerLink="/catalogo"
+        class="inline-flex items-center gap-2 text-waly-green font-bold hover:underline"
+      >
+        ← Volver al catálogo
+      </a>
+    </div>
+
+    <div *ngIf="isLoading" class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-waly-green"></div>
+    </div>
+
+    <div *ngIf="errorMessage" class="bg-red-50 text-red-500 p-4 rounded-xl text-center font-bold">
+      {{ errorMessage }}
+    </div>
+
+    <div
+      *ngIf="!isLoading && product"
+      class="grid md:grid-cols-2 gap-10 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-10"
+    >
+      <div class="flex justify-center items-center">
+        <div class="w-full max-w-md overflow-hidden rounded-3xl bg-[#fffbea] p-4 shadow-sm">
+          <img
+            [src]="getImageUrl(product.image)"
+            [alt]="product.name"
+            (error)="onImageError($event)"
+            class="w-full h-[350px] md:h-[460px] object-cover rounded-2xl"
+          >
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-center">
+        <p class="text-sm font-extrabold uppercase tracking-[0.2em] text-waly-green mb-3">
+          Producto natural
+        </p>
+
+        <h1 class="text-3xl md:text-4xl font-black text-waly-black mb-4">
+          {{ product.name }}
+        </h1>
+
+        <p class="text-gray-600 leading-relaxed mb-6">
+          {{ product.description || 'Producto natural elaborado con alta calidad y pensado para el bienestar de tu familia.' }}
+        </p>
+
+        <div class="mb-8">
+          <p class="text-sm text-gray-500 font-semibold uppercase tracking-wider mb-1">
+            Precio
+          </p>
+
+          <h2 class="text-4xl font-black text-waly-green">
+            {{ product.price | currency:'PEN':'S/ ' }}
+          </h2>
+
+          <p class="text-gray-600 mt-2">
+            Presentación disponible: <span class="font-bold">1 kilo</span>
+          </p>
+        </div>
+
+        <div class="mb-8">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-waly-black mb-3">
+            Beneficios para la salud
+          </h3>
+
+          <ul class="space-y-3">
+            <li class="flex items-start gap-3 text-gray-700">
+              <span class="mt-1 w-2.5 h-2.5 rounded-full bg-waly-green shrink-0"></span>
+              <span>Aporta energía natural al cuerpo.</span>
+            </li>
+            <li class="flex items-start gap-3 text-gray-700">
+              <span class="mt-1 w-2.5 h-2.5 rounded-full bg-waly-green shrink-0"></span>
+              <span>Puede ayudar a fortalecer el sistema inmunológico.</span>
+            </li>
+            <li class="flex items-start gap-3 text-gray-700">
+              <span class="mt-1 w-2.5 h-2.5 rounded-full bg-waly-green shrink-0"></span>
+              <span>Contiene antioxidantes naturales.</span>
+            </li>
+            <li class="flex items-start gap-3 text-gray-700">
+              <span class="mt-1 w-2.5 h-2.5 rounded-full bg-waly-green shrink-0"></span>
+              <span>Puede aliviar molestias leves de garganta.</span>
+            </li>
+          </ul>
+        </div>
+
+        <button class="bg-waly-green hover:bg-green-800 text-white px-8 py-3.5 rounded-full font-bold uppercase tracking-wider shadow-sm transition-colors w-full md:w-auto">
+          Añadir al carrito
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>

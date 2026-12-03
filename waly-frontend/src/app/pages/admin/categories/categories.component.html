@@ -1,0 +1,139 @@
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 animate-in fade-in duration-500">
+  <div>
+    <h1 class="text-2xl font-black text-gray-800 dark:text-white uppercase tracking-tight transition-colors">Clasificación de Productos</h1>
+    <p class="text-sm text-gray-500 font-medium mt-1">Gestiona las categorías de Waly.</p>
+  </div>
+
+  <button
+    (click)="openCreateModal()"
+    class="bg-waly-green hover:bg-green-800 text-white px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2"
+  >
+    <span class="text-lg">+</span> Nueva Categoría
+  </button>
+</div>
+
+<div class="fixed top-24 right-8 z-[100] space-y-2">
+  @if (successMessage) {
+    <div class="bg-green-600 text-white px-6 py-3 rounded-xl shadow-2xl animate-in slide-in-from-right font-bold text-sm">
+      ✓ {{ successMessage }}
+    </div>
+  }
+  @if (errorMessage && !isModalOpen) {
+    <div class="bg-red-600 text-white px-6 py-3 rounded-xl shadow-2xl animate-in slide-in-from-right font-bold text-sm">
+      {{ errorMessage }}
+    </div>
+  }
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50/50 border-b border-gray-100">
+          <th class="py-4 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest w-16">ID</th>
+          <th class="py-4 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Nombre</th>
+          <th class="py-4 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Descripción</th>
+          <th class="py-4 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Estado</th>
+          <th class="py-4 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-50">
+        @if (isLoading) {
+          <tr>
+            <td colspan="4" class="py-10 text-center text-sm font-bold text-gray-400">Cargando categorías...</td>
+          </tr>
+        } @else if (categories.length === 0) {
+          <tr>
+            <td colspan="4" class="py-10 text-center text-sm font-bold text-gray-400">No hay categorías registradas.</td>
+          </tr>
+        } @else {
+          @for (category of categories; track category.id) {
+            <tr class="hover:bg-gray-50/50 transition-colors group">
+              
+              <td class="py-4 px-6 text-sm font-bold text-gray-400">
+                #{{ category.id }}
+              </td>
+
+              <td class="py-4 px-6">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center font-black uppercase text-lg shadow-sm">
+                    {{ category.name.charAt(0) }}
+                  </div>
+                  <span class="block text-sm font-bold text-gray-800 dark:text-gray-100 uppercase tracking-wide transition-colors">
+                    {{ category.name }}
+                  </span>
+                </div>
+              </td>
+
+              <td class="py-4 px-6">
+                <span class="text-xs text-gray-500 line-clamp-2 max-w-md font-medium">
+                  {{ category.description || 'Sin descripción' }}
+                </span>
+              </td>
+
+              <td class="py-4 px-6 text-center">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
+                      [ngClass]="category.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                  {{ category.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+
+              <td class="py-4 px-6 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button (click)="openEditModal(category)" class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Editar">
+                    ✎
+                  </button>
+                  <button (click)="toggleStatus(category)" class="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition-all"
+                          [ngClass]="category.is_active ? 'hover:text-red-600 hover:bg-red-50' : 'hover:text-green-600 hover:bg-green-50'"
+                          [title]="category.is_active ? 'Inhabilitar' : 'Habilitar'">
+                    {{ category.is_active ? '🚫' : '✅' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (isModalOpen) {
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200" (click)="onOverlayClick($event)">
+    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col transition-colors" (click)="$event.stopPropagation()">
+      <div class="p-8 border-b border-gray-100 flex justify-between items-center">
+        <h2 class="text-xl font-black text-gray-800 dark:text-white uppercase tracking-tight transition-colors">
+          {{ editingCategoryId ? 'Editar' : 'Nueva' }} Categoría
+        </h2>
+        <button (click)="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-light">×</button>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="p-8 space-y-5">
+        
+        @if (errorMessage) {
+          <div class="bg-red-50 text-red-700 p-4 rounded-xl text-xs font-bold border border-red-100">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div>
+          <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Nombre de Categoría</label>
+          <input type="text" formControlName="name" placeholder="Ej: Polen Premium" class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-green-500/10 focus:border-waly-green outline-none transition-all text-sm font-bold">
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Descripción (Opcional)</label>
+          <textarea formControlName="description" rows="3" placeholder="Detalles de la categoría..." class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-green-500/10 focus:border-waly-green outline-none transition-all text-sm resize-none"></textarea>
+        </div>
+
+        <div class="pt-6 flex gap-3">
+          <button type="button" (click)="closeModal()" class="flex-1 px-6 py-3 border border-gray-100 text-gray-500 font-bold rounded-xl hover:bg-gray-50 transition-all uppercase text-xs">Cancelar</button>
+          <button type="submit" [disabled]="isSubmitting" class="flex-1 px-6 py-3 bg-waly-green text-white font-bold rounded-xl shadow-lg hover:bg-green-800 transition-all uppercase text-xs disabled:opacity-50">
+            {{ isSubmitting ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

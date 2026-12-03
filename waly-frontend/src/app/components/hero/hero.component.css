@@ -1,0 +1,32 @@
+.waly-hero {
+  width: 100%;
+  height: 80vh;
+  min-height: 520px;
+
+  background-image: url('/assets/images/fondo-waly.png');
+  background-size: cover;
+  background-position: center 52%; /* 🔥 punto medio perfecto */
+  background-repeat: no-repeat;
+
+  background-color: var(--color-waly-yellow);
+}
+
+/* TABLET */
+@media (max-width: 1024px) {
+  .waly-hero {
+    height: 70vh;
+    min-height: 420px;
+
+    background-position: center 68%;
+  }
+}
+
+/* MÓVIL */
+@media (max-width: 768px) {
+  .waly-hero {
+    height: 60vh;
+    min-height: 320px;
+
+    background-position: center 70%;
+  }
+}

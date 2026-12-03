@@ -1,0 +1,13 @@
+<div class="page-header">
+  <div class="page-header__content">
+    <p class="page-header__eyebrow">Panel administrativo</p>
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
+  </div>
+
+  @if (showButton) {
+    <button type="button" class="page-header__button" (click)="onButtonClick()">
+      {{ buttonText }}
+    </button>
+  }
+</div>

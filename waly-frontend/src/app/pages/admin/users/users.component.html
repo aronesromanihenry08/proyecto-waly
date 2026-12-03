@@ -1,0 +1,174 @@
+<section class="p-4 sm:p-8 bg-gray-50/50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+    <div class="mb-4 sm:mb-0">
+      <p class="text-xs text-waly-green uppercase font-extrabold tracking-widest mb-1">Administración</p>
+      <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight transition-colors">Usuarios</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-1 text-base font-medium transition-colors">Gestiona accesos, roles y el estado de las cuentas</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8 max-w-4xl">
+    <!-- Stat Cards with soft gradients and modern shadows -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 flex items-center gap-5 relative overflow-hidden transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-100 dark:bg-blue-900/40 rounded-full opacity-50"></div>
+      <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0 z-10 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+      <div class="z-10">
+        <p class="text-gray-700 dark:text-gray-400 text-sm font-bold uppercase tracking-wider mb-1 transition-colors">Total Usuarios</p>
+        <p class="text-3xl font-black text-gray-900 dark:text-white leading-none transition-colors">{{ totalUsers() }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 flex items-center gap-5 relative overflow-hidden transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-purple-100 dark:bg-purple-900/40 rounded-full opacity-50"></div>
+      <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-400 rounded-xl flex items-center justify-center shrink-0 z-10 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </div>
+      <div class="z-10">
+        <p class="text-gray-700 dark:text-gray-400 text-sm font-bold uppercase tracking-wider mb-1 transition-colors">Roles</p>
+        <p class="text-3xl font-black text-gray-900 dark:text-white leading-none transition-colors">{{ roles().length }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 flex items-center gap-5 relative overflow-hidden transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-100 dark:bg-emerald-900/40 rounded-full opacity-50"></div>
+      <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0 z-10 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        </svg>
+      </div>
+      <div class="z-10">
+        <p class="text-gray-700 dark:text-gray-400 text-sm font-bold uppercase tracking-wider mb-1 transition-colors">Verificados</p>
+        <p class="text-3xl font-black text-gray-900 dark:text-white leading-none transition-colors">{{ totalVerifiedUsers() }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="successMessage()" class="mb-6 p-4 rounded-xl bg-green-50 text-green-700 font-bold border border-green-100 flex items-center gap-3">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+    {{ successMessage() }}
+  </div>
+
+  <div *ngIf="errorMessage()" class="mb-6 p-4 rounded-xl bg-red-50 text-red-700 font-bold border border-red-100 flex items-center gap-3">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Table Card -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
+    <div *ngIf="isLoading()" class="p-12 text-center text-gray-700 dark:text-gray-300 font-bold flex flex-col items-center justify-center">
+      <div class="w-8 h-8 border-4 border-waly-green border-t-transparent rounded-full animate-spin mb-4"></div>
+      Cargando usuarios...
+    </div>
+
+    <div *ngIf="!isLoading()" class="overflow-x-auto">
+      <table class="w-full text-left" *ngIf="users().length > 0; else emptyState">
+        <thead class="bg-gray-100 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700 transition-colors">
+          <tr>
+            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Usuario</th>
+            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Rol</th>
+            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Estado</th>
+            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+          <tr *ngFor="let user of users()" class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group">
+            <td class="p-5">
+              <div class="flex items-center gap-4">
+                <!-- Avatar -->
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-waly-green to-green-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
+                  {{ getInitials(user.name) }}
+                </div>
+                <div>
+                  <p class="font-bold text-gray-900 dark:text-gray-100 text-base transition-colors">{{ user.name }}</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-0.5 flex items-center gap-2 transition-colors">
+                    {{ user.email }}
+                    <span *ngIf="user.google_id" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300" title="Vinculado con Google">Google</span>
+                  </p>
+                </div>
+              </div>
+            </td>
+
+            <td class="p-5">
+              <span
+                class="px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase border transition-colors"
+                [ngClass]="{
+                  'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:border-indigo-800': getRoleLabel(user).toLowerCase() === 'admin',
+                  'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800': getRoleLabel(user).toLowerCase() === 'cliente',
+                  'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700': getRoleLabel(user).toLowerCase() !== 'admin' && getRoleLabel(user).toLowerCase() !== 'cliente'
+                }"
+              >
+                {{ getRoleLabel(user) }}
+              </span>
+            </td>
+
+            <td class="p-5">
+              <div class="flex flex-col gap-2 items-start">
+                <!-- Verificación Email -->
+                <span
+                  class="px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5 border transition-colors"
+                  [ngClass]="{
+                    'text-emerald-800 bg-emerald-50 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800': isVerified(user),
+                    'text-orange-800 bg-orange-50 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800': !isVerified(user)
+                  }"
+                >
+                  <span class="w-2 h-2 rounded-full" [ngClass]="isVerified(user) ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-orange-500 dark:bg-orange-400'"></span>
+                  {{ isVerified(user) ? 'Verificado' : 'Pendiente' }}
+                </span>
+                
+                <!-- Estado de la Cuenta -->
+                <span
+                  class="px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5 border transition-colors"
+                  [ngClass]="{
+                    'text-green-800 bg-green-50 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800': user.is_active,
+                    'text-red-800 bg-red-50 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800': !user.is_active
+                  }"
+                >
+                  {{ user.is_active ? 'Cuenta Activa' : 'Inhabilitada' }}
+                </span>
+              </div>
+            </td>
+
+            <td class="p-5 text-right">
+              <button
+                class="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-xl transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                [ngClass]="user.is_active ? 'text-red-600 bg-red-50 hover:bg-red-100 border-red-100 dark:text-red-400 dark:bg-red-900/20 dark:hover:bg-red-900/40 dark:border-red-900/50' : 'text-green-600 bg-green-50 hover:bg-green-100 border-green-100 dark:text-green-400 dark:bg-green-900/20 dark:hover:bg-green-900/40 dark:border-green-900/50'"
+                (click)="toggleUserStatus(user)"
+                [title]="user.is_active ? 'Inhabilitar usuario' : 'Activar usuario'"
+              >
+                @if (user.is_active) {
+                    <!-- Icono Ban/Lock para inhabilitar -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    </svg>
+                } @else {
+                    <!-- Icono Check para activar -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                }
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ng-template #emptyState>
+        <div class="p-16 text-center flex flex-col items-center justify-center">
+          <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-5 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <p class="text-gray-800 dark:text-gray-200 font-bold text-xl transition-colors">No hay usuarios registrados.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</section>

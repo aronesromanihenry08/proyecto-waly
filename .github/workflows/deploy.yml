@@ -1,0 +1,76 @@
+name: Deploy Waly to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: waly-frontend/package-lock.json
+
+      - name: Build Angular frontend (production)
+        working-directory: waly-frontend
+        run: |
+          npm ci
+          npm run build -- --configuration production
+
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add Hostinger to known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy Frontend to public_html (waly.store)
+        run: |
+          rsync -avz --delete \
+            --exclude 'api/' \
+            --exclude '.well-known/' \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            waly-frontend/dist/waly-frontend/browser/ \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/domains/waly.store/public_html/
+
+      - name: Deploy Backend to waly-backend
+        run: |
+          rsync -avz --delete \
+            --exclude '.env' \
+            --exclude 'storage/' \
+            --exclude 'vendor/' \
+            --exclude 'node_modules/' \
+            --exclude '.git/' \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            waly-backend/ \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/domains/waly.store/waly-backend/
+
+      - name: Sync public_html/api and run Laravel tasks
+        run: |
+          ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} '
+            set -e
+            mkdir -p ~/domains/waly.store/public_html/api
+            rsync -av --exclude "storage" ~/domains/waly.store/waly-backend/public/ ~/domains/waly.store/public_html/api/
+            sed -i "s|/../|/../../waly-backend/|g" ~/domains/waly.store/public_html/api/index.php
+
+            cd ~/domains/waly.store/waly-backend
+            mkdir -p storage/framework/{sessions,views,cache/data} storage/logs storage/app/public bootstrap/cache
+            composer install --no-dev --optimize-autoloader --no-interaction
+            if [ -f .env ]; then
+              php artisan migrate --force
+              php artisan config:cache
+              php artisan route:cache
+            fi
+          '

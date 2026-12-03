@@ -1,0 +1,53 @@
+<section class="cart-page">
+  <div class="cart-container">
+    <h2 class="cart-title">Mi carrito</h2>
+
+    @if (items.length === 0) {
+      <div class="cart-empty">
+        <p>No hay productos en el carrito.</p>
+      </div>
+    } @else {
+      <div class="cart-list">
+        @for (item of items; track trackByItemId($index, item)) {
+          <article class="cart-item">
+            <div class="cart-item__image">
+              <img [src]="item.imagen" [alt]="item.nombre" />
+            </div>
+
+            <div class="cart-item__info">
+              <h3>{{ item.nombre }}</h3>
+              <p>Precio: S/ {{ item.precio.toFixed(2) }}</p>
+            </div>
+
+            <div class="cart-item__actions">
+              <button type="button" (click)="decreaseQuantity(item.id)">-</button>
+              <span>{{ item.cantidad }}</span>
+              <button type="button" (click)="increaseQuantity(item.id)">+</button>
+            </div>
+
+            <div class="cart-item__subtotal">
+              S/ {{ (item.precio * item.cantidad).toFixed(2) }}
+            </div>
+
+            <button
+              type="button"
+              class="cart-item__remove"
+              (click)="removeItem(item.id)"
+            >
+              Eliminar
+            </button>
+          </article>
+        }
+      </div>
+
+      <div class="cart-summary">
+        <p>Total de productos: {{ totalItems }}</p>
+        <h3>Total: S/ {{ totalPrice.toFixed(2) }}</h3>
+
+        <button type="button" class="btn-clear" (click)="clearCart()">
+          Vaciar carrito
+        </button>
+      </div>
+    }
+  </div>
+</section>
