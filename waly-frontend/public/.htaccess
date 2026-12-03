@@ -8,7 +8,7 @@
   RewriteRule ^ - [L]
 
   # Nunca redirigir archivos estáticos (.js, .css, imágenes, fuentes) a index.html
-  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|json|map)$ [NC]
+  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|json|map|xml|txt)$ [NC]
 
   # Redirigir rutas de navegación a index.html (Angular SPA)
   RewriteRule ^ index.html [L]
