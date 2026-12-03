@@ -38,6 +38,13 @@ jobs:
 
       - name: Deploy Frontend to public_html (waly.store)
         run: |
+          rsync -avz \
+            --exclude 'index.html' \
+            --exclude 'api/' \
+            --exclude '.well-known/' \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            waly-frontend/dist/waly-frontend/browser/ \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/domains/waly.store/public_html/
           rsync -avz --delete \
             --exclude 'api/' \
             --exclude '.well-known/' \
