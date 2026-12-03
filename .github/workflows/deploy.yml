@@ -67,7 +67,7 @@ jobs:
 
             cd ~/domains/waly.store/waly-backend
             mkdir -p storage/framework/{sessions,views,cache/data} storage/logs storage/app/public bootstrap/cache
-            composer install --no-dev --optimize-autoloader --no-interaction
+            composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
             if [ -f .env ]; then
               php artisan migrate --force
               php artisan config:cache
