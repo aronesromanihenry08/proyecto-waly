@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, NgZone, inject } from '@angular/core';
+import { AfterViewInit, Component, NgZone, effect, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
+import { ThemeService } from '../../../services/theme.service';
+import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/theme-toggle.component';
 import { environment } from '../../../../environments/environment';
 
 declare global {
@@ -15,14 +17,16 @@ declare global {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './register.component.html'
 })
 export class Register implements AfterViewInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private themeService = inject(ThemeService);
   private ngZone = inject(NgZone);
+  private viewReady = false;
 
   isSubmitting = false;
   isGoogleSubmitting = false;
@@ -39,6 +43,15 @@ export class Register implements AfterViewInit {
     password_confirmation: ['', [Validators.required]],
   }, { validators: this.passwordMatchValidator });
 
+  constructor() {
+    effect(() => {
+      const isDark = this.themeService.isDarkMode();
+      if (this.viewReady && !this.isRegistered) {
+        this.initializeGoogleButton(isDark);
+      }
+    });
+  }
+
   passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.get('password')?.value;
     const confirm = control.get('password_confirmation')?.value;
@@ -51,11 +64,12 @@ export class Register implements AfterViewInit {
 
   ngAfterViewInit(): void {
     setTimeout(() => {
-      this.initializeGoogleButton();
+      this.viewReady = true;
+      this.initializeGoogleButton(this.themeService.isDarkMode());
     }, 300);
   }
 
-  private initializeGoogleButton(): void {
+  private initializeGoogleButton(isDark: boolean = false): void {
     const google = window.google;
     const googleButtonElement = document.getElementById('googleRegisterButton');
 
@@ -73,7 +87,7 @@ export class Register implements AfterViewInit {
     });
 
     google.accounts.id.renderButton(googleButtonElement, {
-      theme: 'outline',
+      theme: isDark ? 'filled_black' : 'outline',
       size: 'large',
       shape: 'pill',
       text: 'signup_with',

@@ -1,17 +1,22 @@
 <section 
-  class="w-full h-screen bg-no-repeat bg-[length:auto_100%] bg-[position:top_right_45%] md:bg-center md:bg-cover relative" 
+  class="w-full h-screen bg-no-repeat bg-[length:auto_100%] bg-[position:top_right_45%] md:bg-center md:bg-cover relative overflow-hidden" 
   style="background-image: url('/assets/images/fondo-waly.png');">
   
-  <div class="absolute w-full left-0 bottom-[10%] md:bottom-[8%] flex flex-col items-center gap-3 z-10 px-6"> 
+  <div class="hidden dark:block absolute inset-0 bg-gradient-to-t from-gray-950/80 via-gray-950/20 to-black/15 pointer-events-none transition-opacity duration-300"></div>
+
+  <div class="absolute w-full left-0 bottom-[10%] md:bottom-[8%] flex flex-col items-center gap-4 z-10 px-6"> 
     
-    <h2 class="text-waly-green text-3xl md:text-5xl font-extrabold drop-shadow-lg leading-snug md:leading-tight text-center">
+    <h2 class="text-waly-green dark:text-green-400 text-3xl md:text-5xl font-extrabold drop-shadow-lg leading-snug md:leading-tight text-center transition-colors">
       Lo que su salud necesita.
     </h2>
 
     <div>
-      <button class="bg-waly-green text-waly-white px-10 py-4 rounded-full font-bold text-xl hover:bg-green-800 transition-all duration-300 shadow-xl transform hover:scale-105 active:scale-95">
+      <a
+        routerLink="/catalogo"
+        class="inline-block bg-waly-green hover:bg-green-700 text-white px-10 py-4 rounded-full font-bold text-xl transition-all duration-300 shadow-xl transform hover:scale-105 active:scale-95 cursor-pointer"
+      >
         VER CATÁLOGO
-      </button>
+      </a>
     </div>
 
   </div>

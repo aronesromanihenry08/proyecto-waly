@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, NgZone, inject } from '@angular/core';
+import { AfterViewInit, Component, NgZone, effect, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
+import { ThemeService } from '../../../services/theme.service';
+import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/theme-toggle.component';
 import { environment } from '../../../../environments/environment';
 
 declare global {
@@ -15,14 +17,16 @@ declare global {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './login.component.html'
 })
 export class Login implements AfterViewInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private themeService = inject(ThemeService);
   private router = inject(Router);
   private ngZone = inject(NgZone);
+  private viewReady = false;
 
   isSubmitting = false;
   isGoogleSubmitting = false;
@@ -34,13 +38,23 @@ export class Login implements AfterViewInit {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
+  constructor() {
+    effect(() => {
+      const isDark = this.themeService.isDarkMode();
+      if (this.viewReady) {
+        this.initializeGoogleButton(isDark);
+      }
+    });
+  }
+
   ngAfterViewInit(): void {
     setTimeout(() => {
-      this.initializeGoogleButton();
+      this.viewReady = true;
+      this.initializeGoogleButton(this.themeService.isDarkMode());
     }, 300);
   }
 
-  private initializeGoogleButton(): void {
+  private initializeGoogleButton(isDark: boolean = false): void {
     const google = window.google;
     const googleButtonElement = document.getElementById('googleButton');
 
@@ -69,7 +83,7 @@ export class Login implements AfterViewInit {
     });
 
     google.accounts.id.renderButton(googleButtonElement, {
-      theme: 'outline',
+      theme: isDark ? 'filled_black' : 'outline',
       size: 'large',
       shape: 'pill',
       text: 'continue_with',

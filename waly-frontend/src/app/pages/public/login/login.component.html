@@ -1,42 +1,47 @@
-<section class="h-screen flex font-sans overflow-hidden bg-white">
+<section class="h-screen flex font-sans overflow-hidden bg-white dark:bg-gray-950 transition-colors duration-300">
     
-    <div class="hidden lg:flex lg:w-1/2 lg:h-screen lg:sticky lg:top-0 relative bg-[#f8f9fa] items-center justify-center border-r border-gray-100 overflow-hidden">
+    <div class="hidden lg:flex lg:w-1/2 lg:h-screen lg:sticky lg:top-0 relative bg-[#f8f9fa] dark:bg-gray-900 items-center justify-center border-r border-gray-100 dark:border-gray-800 overflow-hidden">
         <img src="/assets/images/abejita.png" 
              alt="Abejita Bio Waly" 
              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+        <div class="hidden dark:block absolute inset-0 bg-black/15 pointer-events-none"></div>
     </div>
 
-    <div class="w-full lg:w-1/2 h-screen flex items-center justify-center p-8 sm:p-12 md:p-16 bg-white relative overflow-y-auto">
+    <div class="w-full lg:w-1/2 h-screen flex items-center justify-center p-8 sm:p-12 md:p-16 bg-white dark:bg-gray-950 relative overflow-y-auto transition-colors duration-300">
         
-        <a routerLink="/" class="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-waly-green font-bold text-xs uppercase tracking-widest transition-colors z-30">
+        <a routerLink="/" class="absolute top-8 left-8 flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-waly-green dark:hover:text-green-400 font-bold text-xs uppercase tracking-widest transition-colors z-30">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
             Volver
         </a>
 
+        <div class="absolute top-7 right-8 z-30">
+            <app-theme-toggle></app-theme-toggle>
+        </div>
+
         <div class="w-full max-w-md my-auto pt-14 pb-10">
             
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center h-16 mb-2">
+                <div class="inline-flex items-center justify-center h-16 mb-3 dark:bg-white dark:px-3.5 dark:py-1.5 dark:rounded-2xl dark:shadow-md transition-all">
                     <img src="/assets/images/waly-logo.png" alt="Logo Waly" class="h-full w-auto object-contain drop-shadow-sm">
                 </div>
-                <h2 class="text-3xl font-extrabold text-waly-black tracking-tight">Iniciar Sesión</h2>
-                <p class="mt-2 text-sm text-gray-500 font-medium">Ingresa a tu cuenta de Bio Waly</p>
+                <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight transition-colors">Iniciar Sesión</h2>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 font-medium transition-colors">Ingresa a tu cuenta de Bio Waly</p>
             </div>
 
             <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6">
                 
                 <div>
-                    <label for="email" class="block text-xs font-bold text-gray-700 mb-2 pl-1">Correo Electrónico</label>
+                    <label for="email" class="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-2 pl-1 transition-colors">Correo Electrónico</label>
                     <input id="email" 
                            type="email" 
                            formControlName="email" 
-                           class="w-full px-5 py-3.5 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-waly-green focus:ring-4 focus:ring-waly-green/10 outline-none transition-all text-sm font-medium" 
+                           class="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-xl border border-gray-200 dark:border-gray-700 focus:bg-white dark:focus:bg-gray-900 focus:border-waly-green focus:ring-4 focus:ring-waly-green/15 outline-none transition-all text-sm font-medium" 
                            placeholder="ejemplo@correo.com">
                     
                     @if (email.touched && email.invalid) {
-                        <div class="text-red-500 text-[11px] font-bold mt-1.5 pl-1">
+                        <div class="text-red-500 dark:text-red-400 text-[11px] font-bold mt-1.5 pl-1">
                             @if (email.errors?.['required']) {
                                 El correo es obligatorio.
                             } @else if (email.errors?.['email']) {
@@ -47,17 +52,17 @@
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-bold text-gray-700 mb-2 pl-1">Contraseña</label>
+                    <label for="password" class="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-2 pl-1 transition-colors">Contraseña</label>
                     <div class="relative">
                         <input id="password" 
                                [type]="showPassword ? 'text' : 'password'"
                                formControlName="password" 
-                               class="w-full px-5 py-3.5 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-waly-green focus:ring-4 focus:ring-waly-green/10 outline-none transition-all text-sm font-medium tracking-widest" 
+                               class="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-xl border border-gray-200 dark:border-gray-700 focus:bg-white dark:focus:bg-gray-900 focus:border-waly-green focus:ring-4 focus:ring-waly-green/15 outline-none transition-all text-sm font-medium tracking-widest" 
                                placeholder="••••••••">
                         
                         <button type="button" 
                                 (click)="togglePasswordVisibility()" 
-                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-waly-green transition-colors z-10"
+                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 dark:text-gray-400 hover:text-waly-green dark:hover:text-green-400 transition-colors z-10 cursor-pointer"
                                 [title]="showPassword ? 'Ocultar contraseña' : 'Ver contraseña'">
                             
                             @if (showPassword) {
@@ -69,7 +74,7 @@
                     </div>
 
                     @if (password.touched && password.invalid) {
-                        <div class="text-red-500 text-[11px] font-bold mt-1.5 pl-1">
+                        <div class="text-red-500 dark:text-red-400 text-[11px] font-bold mt-1.5 pl-1">
                             @if (password.errors?.['required']) {
                                 La contraseña es obligatoria.
                             } @else if (password.errors?.['minlength']) {
@@ -81,14 +86,14 @@
 
                 <div class="flex items-center justify-between mt-4 pl-1 pr-1">
                     <div class="flex items-center">
-                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-waly-green focus:ring-waly-green cursor-pointer">
-                        <label for="remember-me" class="ml-2.5 block text-xs text-gray-600 font-medium cursor-pointer">Recordarme</label>
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-waly-green focus:ring-waly-green cursor-pointer">
+                        <label for="remember-me" class="ml-2.5 block text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer transition-colors">Recordarme</label>
                     </div>
-                    <a routerLink="/forgot-password" class="text-xs font-bold text-gray-500 hover:text-waly-green transition-colors underline">¿Olvidaste tu contraseña?</a>
+                    <a routerLink="/forgot-password" class="text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-waly-green dark:hover:text-green-400 transition-colors underline">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 @if (errorMessage) {
-                    <div class="bg-red-50 text-red-600 text-xs font-bold p-4 rounded-xl text-center border border-red-100 mt-5">
+                    <div class="bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-300 text-xs font-bold p-4 rounded-xl text-center border border-red-100 dark:border-red-800 mt-5">
                         {{ errorMessage }}
                     </div>
                 }
@@ -96,7 +101,7 @@
                 <div class="flex justify-end pt-5">
                     <button type="submit" 
                             [disabled]="isSubmitting" 
-                            class="bg-waly-green hover:bg-green-800 text-white font-extrabold text-[13px] px-8 py-3.5 rounded-full transition-all shadow-md hover:shadow-lg disabled:opacity-70 flex items-center gap-2">
+                            class="bg-waly-green hover:bg-green-700 text-white font-extrabold text-[13px] px-8 py-3.5 rounded-full transition-all shadow-md hover:shadow-lg disabled:opacity-70 flex items-center gap-2 cursor-pointer">
                         
                         {{ isSubmitting ? 'Ingresando...' : 'Iniciar Sesión' }}
                         
@@ -111,10 +116,10 @@
             <div class="mt-10 mb-6">
                 <div class="relative">
                     <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-gray-200"></div>
+                        <div class="w-full border-t border-gray-200 dark:border-gray-800 transition-colors"></div>
                     </div>
                     <div class="relative flex justify-center text-xs">
-                        <span class="bg-white px-4 text-gray-400 font-bold tracking-widest uppercase">O también</span>
+                        <span class="bg-white dark:bg-gray-950 px-4 text-gray-400 dark:text-gray-400 font-bold tracking-widest uppercase transition-colors">O también</span>
                     </div>
                 </div>
             </div>
@@ -123,15 +128,15 @@
                 <div id="googleButton" class="w-full flex justify-center min-h-[44px]"></div>
 
                 @if (isGoogleSubmitting) {
-                    <div class="text-xs font-bold text-gray-500">
+                    <div class="text-xs font-bold text-gray-500 dark:text-gray-400">
                         Iniciando con Google...
                     </div>
                 }
             </div>
 
-            <p class="mt-10 text-center text-xs text-gray-500 font-medium">
+            <p class="mt-10 text-center text-xs text-gray-500 dark:text-gray-400 font-medium transition-colors">
                 ¿No tienes cuenta? 
-                <a routerLink="/registro" class="text-waly-green font-extrabold hover:underline">Regístrate aquí</a>
+                <a routerLink="/registro" class="text-waly-green dark:text-green-400 font-extrabold hover:underline">Regístrate aquí</a>
             </p>
 
         </div>

@@ -2,9 +2,9 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../services/product.service';
+import { CartService } from '../../../services/cart.service';
 import { Product } from '../../../models/product.model';
 import { environment } from '../../../../environments/environment';
-
 
 @Component({
   selector: 'app-product-detail',
@@ -16,10 +16,12 @@ import { environment } from '../../../../environments/environment';
 export class ProductDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
+  private readonly cartService = inject(CartService);
 
   product: Product | null = null;
   isLoading = true;
   errorMessage = '';
+  addedToCart = false;
 
   readonly storageBaseUrl = environment.storageUrl ?? 'http://localhost:8000/storage';
   readonly fallbackImage = 'https://cdn-icons-png.flaticon.com/512/3052/3052734.png';
@@ -47,6 +49,22 @@ export class ProductDetail implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  addToCart(): void {
+    if (!this.product) return;
+
+    this.cartService.addToCart({
+      id: this.product.id,
+      nombre: this.product.name,
+      precio: Number(this.product.price),
+      imagen: this.getImageUrl(this.product.image)
+    });
+
+    this.addedToCart = true;
+    setTimeout(() => {
+      this.addedToCart = false;
+    }, 2500);
   }
 
   getImageUrl(path: string | null | undefined): string {
