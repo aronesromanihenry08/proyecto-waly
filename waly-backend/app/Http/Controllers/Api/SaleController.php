@@ -19,11 +19,13 @@ class SaleController extends Controller
      */
     public function index()
     {
-        $sales = Sale::with(['user', 'details.product'])
-            ->latest()
-            ->paginate(10);
+        $query = Sale::with(['user', 'details.product'])->latest();
 
-        return SaleResource::collection($sales);
+        if (request()->boolean('all')) {
+            return SaleResource::collection($query->get());
+        }
+
+        return SaleResource::collection($query->paginate(20));
     }
 
     /**

@@ -14,11 +14,13 @@ import { ForgotPasswordComponent } from './pages/public/forgot-password/forgot-p
 import { ResetPasswordComponent } from './pages/public/reset-password/reset-password';
 
 import { AdminLayoutComponent } from './core/layout/admin-layout/admin-layout.component';
+import { DashboardComponent } from './pages/admin/dashboard/dashboard.component';
+import { OrdersComponent } from './pages/admin/orders/orders.component';
 import { AdminProductsComponent } from './pages/admin/products/admin-products/admin-products.component';
 import { CategoriesComponent } from './pages/admin/categories/categories.component';
 import { UsersComponent } from './pages/admin/users/users.component';
 
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -42,16 +44,14 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminLayoutComponent,
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     children: [
-      { path: 'dashboard', redirectTo: 'productos', pathMatch: 'full' },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'pedidos', component: OrdersComponent },
       { path: 'productos', component: AdminProductsComponent },
       { path: 'categorias', component: CategoriesComponent },
       { path: 'usuarios', component: UsersComponent },
-
-      { path: 'pedidos', redirectTo: 'productos', pathMatch: 'full' },
-      { path: 'resenas', redirectTo: 'productos', pathMatch: 'full' },
-      { path: '', redirectTo: 'productos', pathMatch: 'full' }
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
 

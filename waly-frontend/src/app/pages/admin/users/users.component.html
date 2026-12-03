@@ -1,9 +1,9 @@
-<section class="p-4 sm:p-8 bg-gray-50/50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+<section class="transition-colors duration-300">
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
     <div class="mb-4 sm:mb-0">
-      <p class="text-xs text-waly-green uppercase font-extrabold tracking-widest mb-1">Administración</p>
-      <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight transition-colors">Usuarios</h1>
-      <p class="text-gray-600 dark:text-gray-400 mt-1 text-base font-medium transition-colors">Gestiona accesos, roles y el estado de las cuentas</p>
+      <p class="text-xs text-waly-green dark:text-green-400 uppercase font-extrabold tracking-widest mb-1">Administración</p>
+      <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tight transition-colors">Usuarios</h1>
+      <p class="text-gray-600 dark:text-gray-300 mt-1 text-sm font-medium transition-colors">Gestiona accesos, roles y el estado de las cuentas.</p>
     </div>
   </div>
 
@@ -49,36 +49,36 @@
     </div>
   </div>
 
-  <div *ngIf="successMessage()" class="mb-6 p-4 rounded-xl bg-green-50 text-green-700 font-bold border border-green-100 flex items-center gap-3">
+  <div *ngIf="successMessage()" class="mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-bold border border-green-200 dark:border-green-800 flex items-center gap-3">
     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
     {{ successMessage() }}
   </div>
 
-  <div *ngIf="errorMessage()" class="mb-6 p-4 rounded-xl bg-red-50 text-red-700 font-bold border border-red-100 flex items-center gap-3">
+  <div *ngIf="errorMessage()" class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 font-bold border border-red-200 dark:border-red-800 flex items-center gap-3">
     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
     {{ errorMessage() }}
   </div>
 
   <!-- Table Card -->
-  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
-    <div *ngIf="isLoading()" class="p-12 text-center text-gray-700 dark:text-gray-300 font-bold flex flex-col items-center justify-center">
+  <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden transition-colors">
+    <div *ngIf="isLoading()" class="p-12 text-center text-gray-700 dark:text-gray-200 font-bold flex flex-col items-center justify-center">
       <div class="w-8 h-8 border-4 border-waly-green border-t-transparent rounded-full animate-spin mb-4"></div>
       Cargando usuarios...
     </div>
 
     <div *ngIf="!isLoading()" class="overflow-x-auto">
       <table class="w-full text-left" *ngIf="users().length > 0; else emptyState">
-        <thead class="bg-gray-100 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700 transition-colors">
+        <thead class="bg-gray-100/80 dark:bg-gray-800/90 border-b border-gray-200 dark:border-gray-700 transition-colors">
           <tr>
-            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Usuario</th>
-            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Rol</th>
-            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider">Estado</th>
-            <th class="p-5 text-sm font-bold text-gray-700 dark:text-gray-400 uppercase tracking-wider text-right">Acciones</th>
+            <th class="py-4 px-6 text-xs font-extrabold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Usuario</th>
+            <th class="py-4 px-6 text-xs font-extrabold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Rol</th>
+            <th class="py-4 px-6 text-xs font-extrabold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Estado</th>
+            <th class="py-4 px-6 text-xs font-extrabold text-gray-700 dark:text-gray-200 uppercase tracking-wider text-right">Acciones</th>
           </tr>
         </thead>
 
-        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-          <tr *ngFor="let user of users()" class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group">
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+          <tr *ngFor="let user of users()" class="hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors group">
             <td class="p-5">
               <div class="flex items-center gap-4">
                 <!-- Avatar -->
