@@ -7,39 +7,46 @@ import { ThemeService, ThemeMode } from '../../../services/theme.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <button 
+    <button
+      type="button"
       (click)="toggleTheme()"
-      class="relative flex items-center w-14 h-7 rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-waly-green focus:ring-offset-2"
-      [ngClass]="isDark() ? 'bg-gray-700' : 'bg-gray-200'"
-      aria-label="Toggle Theme"
+      [attr.title]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [attr.aria-label]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      class="w-10 h-10 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-amber-300 hover:border-waly-green dark:hover:border-green-400 hover:text-waly-green dark:hover:text-amber-200 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none"
     >
-      <!-- Sliding Circle -->
-      <div 
-        class="absolute left-1 w-5 h-5 bg-white rounded-full flex items-center justify-center transition-transform duration-300 ease-in-out shadow-sm"
-        [ngClass]="isDark() ? 'translate-x-7' : 'translate-x-0'"
+      <!-- En modo oscuro muestra Sol para volver a claro -->
+      <svg
+        *ngIf="isDark()"
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.8"
       >
-        <!-- Sun Icon -->
-        <svg 
-          *ngIf="!isDark()" 
-          xmlns="http://www.w3.org/2000/svg" 
-          class="h-3 w-3 text-yellow-500" 
-          viewBox="0 0 20 20" 
-          fill="currentColor"
-        >
-          <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 4.22a1 1 0 011.415 0l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zm-4.22 4.22a1 1 0 010 1.415l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.415 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-4.22-4.22a1 1 0 01-1.415 0l-.707-.707a1 1 0 011.414-1.414l.707.707a1 1 0 010 1.415zM4 10a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm4.22-4.22a1 1 0 010-1.415l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.415 0zM10 5a5 5 0 100 10 5 5 0 000-10z" clip-rule="evenodd" />
-        </svg>
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+        />
+      </svg>
 
-        <!-- Moon Icon -->
-        <svg 
-          *ngIf="isDark()" 
-          xmlns="http://www.w3.org/2000/svg" 
-          class="h-3 w-3 text-gray-800" 
-          viewBox="0 0 20 20" 
-          fill="currentColor"
-        >
-          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-        </svg>
-      </div>
+      <!-- En modo claro muestra Luna para pasar a oscuro -->
+      <svg
+        *ngIf="!isDark()"
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+        />
+      </svg>
     </button>
   `
 })
