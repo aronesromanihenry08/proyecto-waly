@@ -1,16 +1,36 @@
-<div class="mb-6 flex flex-wrap items-center justify-end gap-3 animate-in fade-in duration-500">
-  <a
-    routerLink="/admin/pedidos"
-    class="bg-waly-green hover:bg-green-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md transition-all flex items-center gap-2"
-  >
-    Ver Pedidos
-  </a>
-  <a
-    routerLink="/admin/productos"
-    class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs transition-all flex items-center gap-2"
-  >
-    + Gestionar Productos
-  </a>
+<!-- Top Toolbar: Period Filter + Quick Actions -->
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in duration-500">
+  <!-- Period Selector Pills -->
+  <div class="inline-flex items-center p-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xs self-start">
+    @for (opt of periodOptions; track opt.key) {
+      <button
+        type="button"
+        (click)="setPeriod(opt.key)"
+        class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer"
+        [ngClass]="selectedPeriod === opt.key
+          ? 'bg-waly-green text-white shadow-xs'
+          : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'"
+      >
+        {{ opt.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="flex flex-wrap items-center gap-3">
+    <a
+      routerLink="/admin/pedidos"
+      class="bg-waly-green hover:bg-green-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md transition-all flex items-center gap-2"
+    >
+      Ver Pedidos
+    </a>
+    <a
+      routerLink="/admin/productos"
+      class="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-800 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs transition-all flex items-center gap-2"
+    >
+      + Productos
+    </a>
+  </div>
 </div>
 
 @if (isLoading) {
@@ -21,68 +41,230 @@
     </div>
   </div>
 } @else {
-  <!-- KPI Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
-    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-center gap-4">
-      <div class="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/40 text-waly-green dark:text-green-400 flex items-center justify-center shrink-0">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
+  <!-- KPI Cards with % Comparison -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+    <!-- Ingresos -->
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Ingresos</span>
+        <div class="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/40 text-waly-green dark:text-green-400 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
       </div>
       <div>
-        <p class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Ingresos Totales</p>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mt-1">S/ {{ totalRevenue | number:'1.2-2' }}</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white">S/ {{ periodRevenue | number:'1.2-2' }}</p>
+        <div class="mt-1.5 flex items-center gap-2 text-xs">
+          @if (revenueDelta !== null) {
+            <span
+              class="px-2 py-0.5 rounded-md font-extrabold"
+              [ngClass]="revenueDelta >= 0
+                ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300'
+                : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'"
+            >
+              {{ revenueDelta >= 0 ? '+' : '' }}{{ revenueDelta | number:'1.0-1' }}%
+            </span>
+          }
+          <span class="text-gray-500 dark:text-gray-400 font-medium">{{ comparisonLabel }}</span>
+        </div>
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-center gap-4">
-      <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-        </svg>
+    <!-- Pedidos -->
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Pedidos</span>
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+        </div>
       </div>
       <div>
-        <p class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Pedidos Realizados</p>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mt-1">{{ sales.length }}</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white">
+          {{ periodOrdersCount }}
+          <span class="text-xs font-bold text-gray-500 dark:text-gray-400">({{ periodUnitsSold }} unid.)</span>
+        </p>
+        <div class="mt-1.5 flex items-center gap-2 text-xs">
+          @if (ordersDelta !== null) {
+            <span
+              class="px-2 py-0.5 rounded-md font-extrabold"
+              [ngClass]="ordersDelta >= 0
+                ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300'
+                : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'"
+            >
+              {{ ordersDelta >= 0 ? '+' : '' }}{{ ordersDelta | number:'1.0-1' }}%
+            </span>
+          }
+          <span class="text-gray-500 dark:text-gray-400 font-medium">{{ comparisonLabel }}</span>
+        </div>
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-center gap-4">
-      <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-        </svg>
+    <!-- Ticket Promedio -->
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Ticket Promedio</span>
+        <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
       </div>
       <div>
-        <p class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Productos Activos</p>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mt-1">
-          {{ activeProductsCount }}
-          <span class="text-xs font-bold text-gray-500 dark:text-gray-400">/ {{ categories.length }} cat.</span>
+        <p class="text-2xl font-black text-gray-900 dark:text-white">S/ {{ averageTicket | number:'1.2-2' }}</p>
+        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400 font-medium">
+          Catálogo: {{ activeProductsCount }} prod. / {{ categories.length }} cat.
         </p>
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-center gap-4">
-      <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
+    <!-- Usuarios -->
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usuarios</span>
+        <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
       </div>
       <div>
-        <p class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usuarios</p>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mt-1">{{ users.length }}</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white">{{ users.length }}</p>
+        <a routerLink="/admin/usuarios" class="mt-1.5 inline-block text-xs font-bold text-waly-green dark:text-green-400 hover:underline">
+          Administrar cuentas →
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- Recent Orders + Low Stock -->
+  <!-- Middle Row: Interactive Evolution Chart + Smart Alerts -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Evolución de Ventas Chart -->
+    <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs p-6 flex flex-col justify-between">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Evolución en el Período</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Pasa el cursor sobre cada barra para ver el detalle</p>
+        </div>
+
+        <div class="inline-flex p-1 bg-gray-100 dark:bg-gray-800 rounded-xl self-start">
+          <button
+            type="button"
+            (click)="setChartMetric('revenue')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+            [ngClass]="chartMetric === 'revenue'
+              ? 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-xs'
+              : 'text-gray-600 dark:text-gray-400'"
+          >
+            Ingresos (S/)
+          </button>
+          <button
+            type="button"
+            (click)="setChartMetric('orders')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+            [ngClass]="chartMetric === 'orders'
+              ? 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-xs'
+              : 'text-gray-600 dark:text-gray-400'"
+          >
+            Pedidos
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Chart Area -->
+      <div class="h-52 flex items-end justify-between gap-2 sm:gap-3 pt-6 px-2 border-b border-gray-200 dark:border-gray-800">
+        @for (bucket of chartBuckets; track $index) {
+          <div class="flex-1 flex flex-col items-center h-full justify-end group relative">
+            <!-- Hover Tooltip -->
+            <div class="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity absolute -top-2 z-20 bg-gray-900 dark:bg-gray-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-lg whitespace-nowrap">
+              {{ bucket.sublabel }}: S/ {{ bucket.revenue | number:'1.2-2' }} ({{ bucket.orders }} ped.)
+            </div>
+
+            <!-- Bar -->
+            <div
+              class="w-full max-w-[42px] rounded-t-xl transition-all duration-300"
+              [style.height.%]="bucket.heightPercent"
+              [ngClass]="(chartMetric === 'revenue' ? bucket.revenue : bucket.orders) > 0
+                ? 'bg-waly-green group-hover:bg-green-500 shadow-xs'
+                : 'bg-gray-200 dark:bg-gray-800'"
+            ></div>
+          </div>
+        }
+      </div>
+
+      <!-- X-Axis Labels -->
+      <div class="flex items-center justify-between gap-2 sm:gap-3 pt-3 px-2">
+        @for (bucket of chartBuckets; track $index) {
+          <div class="flex-1 text-center text-[11px] font-bold text-gray-500 dark:text-gray-400 truncate">
+            {{ bucket.label }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Centro de Alertas -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden flex flex-col">
+      <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Alertas de Tienda</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Inventario y catálogo</p>
+        </div>
+        <span
+          class="px-2.5 py-1 rounded-full text-xs font-extrabold"
+          [ngClass]="smartAlerts.length > 0
+            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+            : 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300'"
+        >
+          {{ smartAlerts.length }}
+        </span>
+      </div>
+
+      @if (smartAlerts.length === 0) {
+        <div class="p-10 text-center flex-1 flex flex-col items-center justify-center">
+          <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/40 text-waly-green dark:text-green-400 flex items-center justify-center mb-3 font-black">
+            ✓
+          </div>
+          <p class="text-sm font-bold text-gray-900 dark:text-white">Todo en orden</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Sin alertas de stock ni catálogo pendiente.</p>
+        </div>
+      } @else {
+        <div class="divide-y divide-gray-100 dark:divide-gray-800 overflow-y-auto max-h-72">
+          @for (alert of smartAlerts; track $index) {
+            <a
+              [routerLink]="alert.link"
+              class="px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors"
+            >
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ alert.title }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ alert.detail }}</p>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 border"
+                [ngClass]="{
+                  'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800': alert.type === 'critical',
+                  'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800': alert.type === 'warning',
+                  'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800': alert.type === 'info'
+                }"
+              >
+                {{ alert.badge }}
+              </span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Bottom Row: Recent Orders in Period + Top 5 Products -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Últimos Pedidos -->
+    <!-- Pedidos del Período -->
     <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
       <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-black text-gray-900 dark:text-white uppercase tracking-wide">Últimos Pedidos</h2>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Ventas registradas recientemente</p>
+          <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Pedidos del Período</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Últimos movimientos según filtro seleccionado</p>
         </div>
         <a routerLink="/admin/pedidos" class="text-xs font-extrabold text-waly-green dark:text-green-400 hover:underline uppercase tracking-wider">
           Ver todos →
@@ -91,8 +273,8 @@
 
       @if (recentSales.length === 0) {
         <div class="p-12 text-center">
-          <p class="text-sm font-bold text-gray-700 dark:text-gray-200">Aún no se han registrado pedidos</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Cuando los clientes compren desde la web o registres una venta en Pedidos, aparecerán aquí.</p>
+          <p class="text-sm font-bold text-gray-800 dark:text-gray-200">Sin pedidos en este período</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Prueba cambiar el filtro de arriba o registra una venta en Pedidos.</p>
         </div>
       } @else {
         <div class="overflow-x-auto">
@@ -127,39 +309,31 @@
       }
     </div>
 
-    <!-- Alertas de Stock -->
+    <!-- Top Productos del Período -->
     <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden flex flex-col">
-      <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-black text-gray-900 dark:text-white uppercase tracking-wide">Alertas de Stock</h2>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Productos activos con ≤ 5 unidades</p>
-        </div>
-        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold"
-              [ngClass]="lowStockProducts.length > 0 ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'">
-          {{ lowStockProducts.length }}
-        </span>
+      <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-800">
+        <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Top Productos</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Mayor facturación en el período</p>
       </div>
 
-      @if (lowStockProducts.length === 0) {
+      @if (topProducts.length === 0) {
         <div class="p-10 text-center flex-1 flex flex-col items-center justify-center">
-          <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/40 text-waly-green dark:text-green-400 flex items-center justify-center mb-3">
-            ✓
-          </div>
-          <p class="text-sm font-bold text-gray-800 dark:text-gray-100">Inventario saludable</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Ningún producto activo tiene stock crítico.</p>
+          <p class="text-sm font-bold text-gray-800 dark:text-gray-200">Sin ventas registradas</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Aquí verás tus productos estrella apenas se registren pedidos.</p>
         </div>
       } @else {
-        <div class="divide-y divide-gray-100 dark:divide-gray-800">
-          @for (prod of lowStockProducts; track prod.id) {
-            <div class="px-6 py-4 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ prod.name }}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">S/ {{ prod.price | number:'1.2-2' }}</p>
+        <div class="p-6 space-y-4">
+          @for (prod of topProducts; track prod.name) {
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+                <span class="font-bold text-gray-900 dark:text-white truncate">{{ prod.name }}</span>
+                <span class="font-black text-waly-green dark:text-green-400 shrink-0">
+                  S/ {{ prod.revenue | number:'1.2-2' }} ({{ prod.quantity }}u)
+                </span>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border"
-                    [ngClass]="prod.stock === 0 ? 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800' : 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800'">
-                {{ prod.stock }} unid.
-              </span>
+              <div class="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-waly-green rounded-full transition-all duration-500" [style.width.%]="prod.sharePercent"></div>
+              </div>
             </div>
           }
         </div>
