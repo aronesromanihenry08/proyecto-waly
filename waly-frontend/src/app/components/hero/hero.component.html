@@ -1,24 +1,27 @@
-<section 
-  class="w-full h-screen bg-no-repeat bg-[length:auto_100%] bg-[position:top_right_45%] md:bg-center md:bg-cover relative overflow-hidden" 
-  style="background-image: url('/assets/images/fondo-waly.png');">
-  
-  <div class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/75 via-black/40 to-transparent pointer-events-none"></div>
+<section
+  class="w-full h-[calc(100dvh-84px)] min-h-[500px] md:h-[calc(100dvh-96px)] relative overflow-hidden bg-[radial-gradient(circle_at_center,_#fde047_0%,_#eab308_65%,_#b45309_100%)]"
+>
+  <!-- Imagen de fondo: en móvil se ajusta completa (contain) para no cortar el logo; en desktop cubre toda la pantalla -->
+  <div
+    class="absolute inset-0 bg-no-repeat bg-contain bg-[position:center_32%] md:bg-cover md:bg-center"
+    style="background-image: url('/assets/images/fondo-waly.png');"
+  ></div>
 
-  <div class="absolute w-full left-0 bottom-[10%] md:bottom-[8%] flex flex-col items-center gap-5 z-10 px-6"> 
-    
-    <h2 class="text-white uppercase text-2xl sm:text-3xl md:text-5xl font-black tracking-wider drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] leading-snug md:leading-tight text-center">
+  <!-- Degradado inferior para legibilidad -->
+  <div class="absolute inset-x-0 bottom-0 h-56 md:h-64 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none"></div>
+
+  <div class="absolute w-full left-0 bottom-[8%] flex flex-col items-center gap-4 md:gap-5 z-10 px-5">
+    <h2 class="text-white uppercase text-xl sm:text-3xl md:text-5xl font-black tracking-wider drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] leading-snug md:leading-tight text-center">
       LO QUE SU SALUD NECESITA.
     </h2>
 
     <div>
       <a
         routerLink="/catalogo"
-        class="inline-block bg-waly-green hover:bg-green-700 text-white px-10 py-4 rounded-full font-extrabold tracking-wider text-lg md:text-xl transition-all duration-300 shadow-2xl transform hover:scale-105 active:scale-95 cursor-pointer"
+        class="inline-block bg-waly-green hover:bg-green-700 text-white px-8 py-3.5 md:px-10 md:py-4 rounded-full font-extrabold tracking-wider text-base md:text-xl transition-all duration-300 shadow-2xl transform hover:scale-105 active:scale-95 cursor-pointer"
       >
         VER CATÁLOGO
       </a>
     </div>
-
   </div>
-
 </section>
