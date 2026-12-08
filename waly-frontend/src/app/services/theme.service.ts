@@ -8,8 +8,8 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export class ThemeService {
   private readonly THEME_KEY = 'waly_theme_preference';
   
-  // Theme state signal
-  themeMode = signal<ThemeMode>('system');
+  // Theme state signal (modo claro predeterminado para e-commerce gastronómico)
+  themeMode = signal<ThemeMode>('light');
   
   // Computed dark mode state
   isDarkMode = signal<boolean>(false);
@@ -37,10 +37,10 @@ export class ThemeService {
 
   private initializeTheme(): void {
     const savedTheme = localStorage.getItem(this.THEME_KEY) as ThemeMode;
-    if (savedTheme && ['light', 'dark', 'system'].includes(savedTheme)) {
+    if (savedTheme && ['light', 'dark'].includes(savedTheme)) {
       this.themeMode.set(savedTheme);
     } else {
-      this.themeMode.set('system');
+      this.themeMode.set('light');
     }
   }
 

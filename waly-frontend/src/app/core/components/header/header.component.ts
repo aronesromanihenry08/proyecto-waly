@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, HostListener, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CartService } from '../../../services/cart.service';
@@ -10,7 +10,7 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, ThemeToggleComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
@@ -21,6 +21,7 @@ export class HeaderComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   totalItems = 0;
+  totalPrice = 0;
   currentUser: AuthUser | null = null;
   isMenuOpen = false;
   isUserMenuOpen = false;
@@ -30,19 +31,18 @@ export class HeaderComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.totalItems = this.cartService.getTotalItems();
+        this.totalPrice = this.cartService.getTotalPrice();
       });
 
     this.authService.currentUser$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((user) => {
         this.currentUser = user;
-
-        if (!user) {
-          this.isUserMenuOpen = false;
-        }
+        this.isUserMenuOpen = false;
       });
 
     this.totalItems = this.cartService.getTotalItems();
+    this.totalPrice = this.cartService.getTotalPrice();
     this.currentUser = this.authService.getUser();
   }
 
@@ -91,12 +91,10 @@ export class HeaderComponent {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement | null;
-
     if (!target) return;
 
-    const clickedInsideUserMenu = !!target.closest('.relative.hidden.md\\:flex.items-center');
-
-    if (!clickedInsideUserMenu) {
+    const clickedInsideAccountMenu = !!target.closest('[data-account-menu]');
+    if (!clickedInsideAccountMenu) {
       this.isUserMenuOpen = false;
     }
   }

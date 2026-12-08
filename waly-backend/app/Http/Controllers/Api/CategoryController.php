@@ -36,10 +36,13 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
             'description' => ['nullable', 'string'],
+            'business_line' => ['nullable', 'string', Rule::in(['emoliente', 'recreo', 'naturales'])],
         ], [
             'name.required' => 'El nombre de la categoría es obligatorio.',
             'name.unique' => 'Ya existe una categoría con ese nombre.',
         ]);
+
+        $validated['business_line'] = $validated['business_line'] ?? 'naturales';
 
         $category = Category::create($validated);
 
@@ -62,10 +65,15 @@ class CategoryController extends Controller
                 Rule::unique('categories', 'name')->ignore($category->id),
             ],
             'description' => ['nullable', 'string'],
+            'business_line' => ['nullable', 'string', Rule::in(['emoliente', 'recreo', 'naturales'])],
         ], [
             'name.required' => 'El nombre de la categoría es obligatorio.',
             'name.unique' => 'Ya existe una categoría con ese nombre.',
         ]);
+
+        if (empty($validated['business_line'])) {
+            $validated['business_line'] = $category->business_line ?: 'naturales';
+        }
 
         $category->update($validated);
 

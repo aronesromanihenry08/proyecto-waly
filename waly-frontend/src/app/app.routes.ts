@@ -20,7 +20,7 @@ import { AdminProductsComponent } from './pages/admin/products/admin-products/ad
 import { CategoriesComponent } from './pages/admin/categories/categories.component';
 import { UsersComponent } from './pages/admin/users/users.component';
 
-import { adminGuard, authGuard, guestGuard } from './core/guards/auth.guard';
+import { adminGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -37,7 +37,7 @@ export const routes: Routes = [
       { path: 'product-detail', component: ProductDetail },
       { path: 'nosotros', component: About },
       { path: 'contacto', component: Contact },
-      { path: 'carrito', component: Cart, canActivate: [authGuard] },
+      { path: 'carrito', component: Cart },
     ]
   },
 

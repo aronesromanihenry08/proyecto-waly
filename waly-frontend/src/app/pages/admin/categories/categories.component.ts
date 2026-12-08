@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CategoryService } from '../../../services/category.service';
-import { Category } from '../../../models/category.model'; 
+import { BusinessLine, Category } from '../../../models/category.model';
 
 @Component({
   selector: 'app-categories',
@@ -16,7 +16,7 @@ export class CategoriesComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
 
   categories: Category[] = [];
-  
+
   isLoading = false;
   isSubmitting = false;
   isModalOpen = false;
@@ -25,13 +25,31 @@ export class CategoriesComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
+  readonly lineOptions: { value: BusinessLine; label: string }[] = [
+    { value: 'emoliente', label: 'Emolientes Waly' },
+    { value: 'recreo', label: 'Recreo Vivencial' },
+    { value: 'naturales', label: 'Productos Naturales' }
+  ];
+
   categoryForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
+    business_line: ['naturales' as BusinessLine, [Validators.required]],
     description: ['']
   });
 
   ngOnInit(): void {
     this.loadCategories();
+  }
+
+  getLineLabel(line?: BusinessLine): string {
+    switch (line) {
+      case 'emoliente':
+        return 'Emolientes Waly';
+      case 'recreo':
+        return 'Recreo Vivencial';
+      default:
+        return 'Productos Naturales';
+    }
   }
 
   loadCategories(): void {
@@ -58,6 +76,7 @@ export class CategoriesComponent implements OnInit {
     this.editingCategoryId = category.id;
     this.categoryForm.patchValue({
       name: category.name,
+      business_line: category.business_line || 'naturales',
       description: category.description || ''
     });
     this.isModalOpen = true;
@@ -77,7 +96,7 @@ export class CategoriesComponent implements OnInit {
 
     this.isSubmitting = true;
     this.errorMessage = '';
-    
+
     const payload = this.categoryForm.getRawValue();
 
     const request$ = this.editingCategoryId
@@ -90,7 +109,7 @@ export class CategoriesComponent implements OnInit {
         this.finishSubmit();
       },
       error: (err: any) => {
-        this.errorMessage = err.message || 'Error al guardar la categoría.';
+        this.errorMessage = err?.error?.message || err.message || 'Error al guardar la categoría.';
         this.isSubmitting = false;
       }
     });
@@ -103,7 +122,7 @@ export class CategoriesComponent implements OnInit {
         next: () => {
           this.successMessage = `Categoría ${action}da.`;
           this.loadCategories();
-          setTimeout(() => this.successMessage = '', 3000);
+          setTimeout(() => (this.successMessage = ''), 3000);
         },
         error: (err: any) => {
           this.errorMessage = err.message || `Error al ${action}.`;
@@ -117,17 +136,17 @@ export class CategoriesComponent implements OnInit {
     this.isModalOpen = false;
     this.resetForm();
     this.loadCategories();
-    setTimeout(() => this.successMessage = '', 3000);
+    setTimeout(() => (this.successMessage = ''), 3000);
   }
 
   resetForm(): void {
     this.editingCategoryId = null;
-    this.categoryForm.reset({ name: '', description: '' });
+    this.categoryForm.reset({ name: '', business_line: 'naturales', description: '' });
     this.errorMessage = '';
   }
 
   onOverlayClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('bg-black/50')) {
+    if ((event.target as HTMLElement).classList.contains('bg-black/60')) {
       this.closeModal();
     }
   }

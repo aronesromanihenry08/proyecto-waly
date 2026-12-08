@@ -17,7 +17,8 @@ class Category extends Model
     protected $fillable = [
         'name',
         'slug',
-        'description', // 👈 IMPORTANTE
+        'description',
+        'business_line',
         'is_active',
     ];
 

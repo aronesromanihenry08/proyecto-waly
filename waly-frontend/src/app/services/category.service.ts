@@ -4,12 +4,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Category } from '../models/category.model';
+import { BusinessLine, Category } from '../models/category.model';
 import { ApiCollectionResponse, ApiItemResponse } from '../models/api-response.model';
 
 export interface CategoryPayload {
   name: string | null;
   description?: string | null;
+  business_line?: BusinessLine | null;
 }
 
 @Injectable({
