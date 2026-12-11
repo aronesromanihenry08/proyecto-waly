@@ -11,6 +11,7 @@ export interface ProductPayload {
   category_id: number | null;
   name: string;
   description: string | null;
+  benefits?: string[] | null;
   price: number;
   stock: number;
   image?: File | null;
@@ -88,6 +89,9 @@ export class ProductService {
 
     formData.append('name', payload.name);
     formData.append('description', payload.description ?? '');
+    if (payload.benefits !== undefined) {
+      formData.append('benefits', JSON.stringify(payload.benefits ?? []));
+    }
     formData.append('price', String(payload.price));
     formData.append('stock', String(payload.stock));
 

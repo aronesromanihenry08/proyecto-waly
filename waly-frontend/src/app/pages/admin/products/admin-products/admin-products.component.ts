@@ -71,6 +71,7 @@ export class AdminProductsComponent implements OnInit {
     category_id: [null as number | null, [Validators.required]],
     name: ['', [Validators.required, Validators.maxLength(255)]],
     description: ['', [Validators.maxLength(1000)]],
+    benefitsText: ['', [Validators.maxLength(2000)]],
     price: [0, [Validators.required, Validators.min(0.01)]],
     stock: [0, [Validators.required, Validators.min(0)]],
   });
@@ -120,6 +121,7 @@ export class AdminProductsComponent implements OnInit {
       category_id: product.category_id ?? product.category?.id ?? null,
       name: product.name,
       description: product.description ?? '',
+      benefitsText: (product.benefits ?? []).join('\n'),
       price: Number(product.price),
       stock: Number(product.stock),
     });
@@ -196,10 +198,16 @@ export class AdminProductsComponent implements OnInit {
 
     const formValue = this.productForm.getRawValue();
 
+    const benefits = (formValue.benefitsText ?? '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
     const payload: ProductPayload = {
       category_id: formValue.category_id ?? null,
       name: (formValue.name ?? '').trim(),
       description: (formValue.description ?? '').trim() || null,
+      benefits: benefits.length > 0 ? benefits : null,
       price: Number(formValue.price ?? 0),
       stock: Number(formValue.stock ?? 0),
       image: this.selectedImageFile,
@@ -262,6 +270,7 @@ export class AdminProductsComponent implements OnInit {
       category_id: null,
       name: '',
       description: '',
+      benefitsText: '',
       price: 0,
       stock: 0,
     });

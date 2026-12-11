@@ -5,6 +5,7 @@ export interface Product {
   category_id: number | null;
   name: string;
   description: string | null;
+  benefits?: string[] | null;
   price: number;
   stock: number;
   image: string | null;

@@ -20,6 +20,7 @@ class Product extends Model
         'category_id',
         'name',
         'description',
+        'benefits',
         'price',
         'stock',
         'image',
@@ -33,6 +34,7 @@ class Product extends Model
      */
     protected $casts = [
         'category_id' => 'integer',
+        'benefits' => 'array',
         'price' => 'decimal:2',
         'stock' => 'integer',
         'is_active' => 'boolean',

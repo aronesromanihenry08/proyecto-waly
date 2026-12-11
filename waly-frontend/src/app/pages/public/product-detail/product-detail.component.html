@@ -46,7 +46,7 @@
           {{ product.description }}
         </p>
 
-        <div class="mb-8 flex items-baseline gap-4">
+        <div class="mb-6 flex items-baseline gap-4">
           <h2 class="text-4xl font-black text-waly-green dark:text-green-400 transition-colors">
             {{ product.price | currency:'PEN':'S/ ' }}
           </h2>
@@ -59,6 +59,24 @@
             {{ product.stock > 0 ? 'Disponible' : 'Agotado' }}
           </span>
         </div>
+
+        @if (product.benefits && product.benefits.length > 0) {
+          <div class="mb-8 rounded-2xl bg-green-50/70 dark:bg-green-950/25 border border-green-200/70 dark:border-green-900/50 p-5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-800 dark:text-green-300">
+              Beneficios para tu salud
+            </h3>
+            <ul class="space-y-2.5">
+              @for (benefit of product.benefits; track $index) {
+                <li class="flex items-start gap-2.5 text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-waly-green/15 text-waly-green dark:text-green-400 flex items-center justify-center text-[11px] font-black shrink-0">
+                    ✓
+                  </span>
+                  <span>{{ benefit }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
 
         <div class="flex flex-wrap items-center gap-4">
           <button

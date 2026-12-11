@@ -37,6 +37,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'benefits' => ['nullable'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -53,6 +54,10 @@ class ProductController extends Controller
             'image.mimes' => 'La imagen debe ser JPG, JPEG, PNG o WEBP.',
             'image.max' => 'La imagen no debe superar los 5MB.',
         ]);
+
+        if ($request->has('benefits')) {
+            $validated['benefits'] = $this->normalizeBenefits($request->input('benefits'));
+        }
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
@@ -87,6 +92,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'benefits' => ['nullable'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -103,6 +109,10 @@ class ProductController extends Controller
             'image.mimes' => 'La imagen debe ser JPG, JPEG, PNG o WEBP.',
             'image.max' => 'La imagen no debe superar los 5MB.',
         ]);
+
+        if ($request->has('benefits')) {
+            $validated['benefits'] = $this->normalizeBenefits($request->input('benefits'));
+        }
 
         if ($request->hasFile('image')) {
             if ($product->image && Storage::disk('public')->exists($product->image)) {
@@ -149,5 +159,30 @@ class ProductController extends Controller
         return response()->json([
             'message' => 'Producto eliminado correctamente.',
         ]);
+    }
+
+    /**
+     * Normaliza el campo benefits (JSON string o array) a un arreglo limpio de textos o null.
+     *
+     * @param mixed $raw
+     * @return array<int, string>|null
+     */
+    private function normalizeBenefits(mixed $raw): ?array
+    {
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $items = is_array($decoded) ? $decoded : preg_split('/\r\n|\r|\n/', $raw);
+        } elseif (is_array($raw)) {
+            $items = $raw;
+        } else {
+            return null;
+        }
+
+        $clean = array_values(array_filter(
+            array_map(fn ($item) => is_string($item) ? trim($item) : '', $items),
+            fn ($item) => $item !== ''
+        ));
+
+        return count($clean) > 0 ? $clean : null;
     }
 }
