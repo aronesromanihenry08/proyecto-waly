@@ -1,7 +1,7 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
@@ -23,7 +23,7 @@ export interface VerticalTabOption {
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './catalog.component.html',
   styleUrl: './catalog.component.css'
 })
@@ -63,6 +63,72 @@ export class CatalogComponent implements OnInit {
   selectedLine: CatalogLineFilter = 'todos';
   selectedCategoryId: number | null = null;
   searchTerm = '';
+
+  quickViewProduct: Product | null = null;
+  quickViewQuantity = 1;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.quickViewProduct) {
+      this.closeQuickView();
+    }
+  }
+
+  openQuickView(product: Product): void {
+    this.quickViewProduct = product;
+    this.quickViewQuantity = 1;
+  }
+
+  closeQuickView(): void {
+    this.quickViewProduct = null;
+    this.quickViewQuantity = 1;
+  }
+
+  incrementQuickViewQty(): void {
+    if (!this.quickViewProduct) return;
+    if (this.quickViewQuantity < this.quickViewProduct.stock) {
+      this.quickViewQuantity++;
+    }
+  }
+
+  decrementQuickViewQty(): void {
+    if (this.quickViewQuantity > 1) {
+      this.quickViewQuantity--;
+    }
+  }
+
+  addQuickViewToCart(): void {
+    if (!this.quickViewProduct || this.quickViewProduct.stock <= 0) return;
+
+    const product = this.quickViewProduct;
+    for (let i = 0; i < this.quickViewQuantity; i++) {
+      this.cartService.addToCart({
+        id: product.id,
+        nombre: product.name,
+        precio: Number(product.price),
+        imagen: this.getImageUrl(product.image)
+      });
+    }
+    this.closeQuickView();
+  }
+
+  getLineDisplayLabel(product: Product): string {
+    const line = this.getCategoryLine(product.category_id);
+    switch (line) {
+      case 'emoliente':
+        return 'Emolientes Waly';
+      case 'recreo':
+        return 'Recreo Vivencial';
+      default:
+        return 'Productos Naturales';
+    }
+  }
+
+  getQuickViewWhatsAppUrl(product: Product): string {
+    const total = (Number(product.price) * this.quickViewQuantity).toFixed(2);
+    const text = `Hola Bio Waly, quiero pedir ${this.quickViewQuantity}x *${product.name}* (S/ ${total}).`;
+    return `https://wa.me/51993415947?text=${encodeURIComponent(text)}`;
+  }
 
   ngOnInit(): void {
     this.cartService.items$

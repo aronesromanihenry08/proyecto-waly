@@ -180,13 +180,12 @@
     @if (!isLoading && !errorMessage && filteredProducts.length > 0) {
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
         @for (product of filteredProducts; track product.id) {
-          <article class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/90 dark:border-gray-800 p-3 sm:p-4 shadow-2xs hover:shadow-lg hover:border-waly-green/40 dark:hover:border-green-500/40 transition-all duration-200 flex flex-col group">
+          <article
+            (click)="openQuickView(product)"
+            class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/90 dark:border-gray-800 p-3 sm:p-4 shadow-2xs hover:shadow-lg hover:border-waly-green/40 dark:hover:border-green-500/40 transition-all duration-200 flex flex-col group cursor-pointer"
+          >
             <!-- Product Image -->
-            <a
-              [routerLink]="['/product-detail']"
-              [queryParams]="{ id: product.id }"
-              class="relative block w-full aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 mb-3"
-            >
+            <div class="relative block w-full aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 mb-3">
               <img
                 [src]="getImageUrl(product.image)"
                 [alt]="product.name"
@@ -204,20 +203,16 @@
                   Últimas {{ product.stock }}
                 </span>
               }
-            </a>
+            </div>
 
             <!-- Product Info -->
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-waly-green dark:text-green-400 mb-1 truncate">
               {{ getCategoryName(product) }}
             </span>
 
-            <a
-              [routerLink]="['/product-detail']"
-              [queryParams]="{ id: product.id }"
-              class="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white hover:text-waly-green dark:hover:text-green-400 line-clamp-2 leading-snug transition-colors"
-            >
+            <h3 class="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white group-hover:text-waly-green dark:group-hover:text-green-400 line-clamp-2 leading-snug transition-colors">
               {{ product.name }}
-            </a>
+            </h3>
 
             @if (product.description) {
               <p class="text-xs text-gray-600 dark:text-gray-400 line-clamp-1 mt-1">
@@ -313,3 +308,135 @@
 
   </div>
 </section>
+
+<!-- Quick View Product Modal -->
+@if (quickViewProduct; as item) {
+  <div
+    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
+    (click)="closeQuickView()"
+  >
+    <div
+      class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col sm:flex-row relative"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Close Button -->
+      <button
+        type="button"
+        (click)="closeQuickView()"
+        class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 shadow-md flex items-center justify-center font-bold text-base cursor-pointer transition-colors"
+        aria-label="Cerrar detalle"
+      >
+        ✕
+      </button>
+
+      <!-- Left: Product Image -->
+      <div class="sm:w-1/2 bg-gray-100 dark:bg-gray-800 relative shrink-0">
+        <img
+          [src]="getImageUrl(item.image)"
+          [alt]="item.name"
+          (error)="onImageError($event)"
+          class="w-full h-64 sm:h-full object-cover"
+        >
+        @if (item.stock <= 0) {
+          <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
+            Sin stock
+          </span>
+        } @else if (item.stock <= 5) {
+          <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
+            Últimas {{ item.stock }} unid.
+          </span>
+        }
+      </div>
+
+      <!-- Right: Product Details & Actions -->
+      <div class="sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between overflow-y-auto gap-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2.5 pr-8">
+            <span class="px-2.5 py-1 rounded-lg bg-green-50 dark:bg-green-900/30 text-waly-green dark:text-green-400 text-[10px] font-extrabold uppercase tracking-wider border border-green-200/80 dark:border-green-800">
+              {{ getLineDisplayLabel(item) }}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-[10px] font-bold uppercase tracking-wider">
+              {{ getCategoryName(item) }}
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-tight">
+            {{ item.name }}
+          </h2>
+
+          @if (item.description) {
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-3">
+              {{ item.description }}
+            </p>
+          }
+
+          <div class="mt-5 flex items-baseline justify-between gap-3">
+            <span class="text-2xl sm:text-3xl font-black text-waly-green dark:text-green-400">
+              S/ {{ item.price | number:'1.2-2' }}
+            </span>
+            <span
+              class="text-xs font-bold"
+              [ngClass]="item.stock > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+            >
+              {{ item.stock > 0 ? 'Disponible' : 'Agotado' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Quantity + Add to Cart + WhatsApp -->
+        <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+          @if (item.stock > 0) {
+            <div class="flex items-center gap-3">
+              <div class="inline-flex items-center bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-1">
+                <button
+                  type="button"
+                  (click)="decrementQuickViewQty()"
+                  [disabled]="quickViewQuantity <= 1"
+                  class="w-9 h-9 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
+                >
+                  −
+                </button>
+                <span class="w-9 text-center text-sm font-black text-gray-900 dark:text-white">
+                  {{ quickViewQuantity }}
+                </span>
+                <button
+                  type="button"
+                  (click)="incrementQuickViewQty()"
+                  [disabled]="quickViewQuantity >= item.stock"
+                  class="w-9 h-9 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
+                >
+                  +
+                </button>
+              </div>
+
+              <button
+                type="button"
+                (click)="addQuickViewToCart()"
+                class="flex-1 py-3 px-4 rounded-xl bg-waly-green hover:bg-green-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+              >
+                Agregar · S/ {{ (item.price * quickViewQuantity) | number:'1.2-2' }}
+              </button>
+            </div>
+
+            <a
+              [href]="getQuickViewWhatsAppUrl(item)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
+            >
+              Pedir directo por WhatsApp
+            </a>
+          } @else {
+            <button
+              type="button"
+              disabled
+              class="w-full py-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 text-xs font-extrabold uppercase tracking-wider"
+            >
+              Producto temporalmente agotado
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
