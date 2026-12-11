@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 
 import { Product } from '../../../../models/product.model';
 import { Category } from '../../../../models/category.model';
@@ -11,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './admin-products.component.html'
 })
 export class AdminProductsComponent implements OnInit {
@@ -22,6 +22,9 @@ export class AdminProductsComponent implements OnInit {
   products: Product[] = [];
   categories: Category[] = [];
 
+  searchTerm = '';
+  selectedCategoryFilter: number | null = null;
+
   isLoading = false;
   isSubmitting = false;
   isModalOpen = false;
@@ -29,6 +32,33 @@ export class AdminProductsComponent implements OnInit {
 
   errorMessage = '';
   successMessage = '';
+
+  get filteredProducts(): Product[] {
+    const query = this.searchTerm.trim().toLowerCase();
+
+    return this.products.filter((product) => {
+      if (
+        this.selectedCategoryFilter !== null &&
+        Number(product.category_id) !== Number(this.selectedCategoryFilter)
+      ) {
+        return false;
+      }
+
+      if (query) {
+        const nameMatch = product.name.toLowerCase().includes(query);
+        const descMatch = (product.description || '').toLowerCase().includes(query);
+        const catMatch = (product.category?.name || '').toLowerCase().includes(query);
+        if (!nameMatch && !descMatch && !catMatch) return false;
+      }
+
+      return true;
+    });
+  }
+
+  clearFilters(): void {
+    this.searchTerm = '';
+    this.selectedCategoryFilter = null;
+  }
 
   selectedImageFile: File | null = null;
   imagePreview: string | null = null;
