@@ -316,26 +316,26 @@
     (click)="closeQuickView()"
   >
     <div
-      class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative"
+      class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[94vh] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative"
       (click)="$event.stopPropagation()"
     >
       <!-- Close Button -->
       <button
         type="button"
         (click)="closeQuickView()"
-        class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 dark:bg-gray-800/95 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200/80 dark:border-gray-700 shadow-md flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
+        class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-white/95 dark:bg-gray-800/95 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200/80 dark:border-gray-700 shadow-md flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
         aria-label="Cerrar detalle"
       >
         ✕
       </button>
 
       <!-- Left: Product Image -->
-      <div class="md:col-span-5 bg-gray-100 dark:bg-gray-800 relative shrink-0 min-h-[230px] md:min-h-[440px]">
+      <div class="md:col-span-5 bg-gray-100 dark:bg-gray-800 relative shrink-0 min-h-[210px] md:min-h-[420px]">
         <img
           [src]="getImageUrl(item.image)"
           [alt]="item.name"
           (error)="onImageError($event)"
-          class="w-full h-60 sm:h-72 md:h-full object-cover"
+          class="w-full h-56 sm:h-64 md:h-full object-cover"
         >
         @if (item.stock <= 0) {
           <span class="absolute top-4 left-4 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
@@ -349,42 +349,42 @@
       </div>
 
       <!-- Right: Product Details & Actions -->
-      <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto max-h-[60vh] md:max-h-[90vh] gap-6">
-        <div class="space-y-4">
+      <div class="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-h-[62vh] md:max-h-[92vh] gap-4">
+        <div class="space-y-3">
           <!-- Badges -->
           <div class="flex flex-wrap items-center gap-2 pr-10">
-            <span class="px-3 py-1 rounded-lg bg-green-50 dark:bg-green-900/30 text-waly-green dark:text-green-400 text-[11px] font-extrabold uppercase tracking-wider border border-green-200/80 dark:border-green-800">
+            <span class="px-2.5 py-1 rounded-lg bg-green-50 dark:bg-green-900/30 text-waly-green dark:text-green-400 text-[11px] font-extrabold uppercase tracking-wider border border-green-200/80 dark:border-green-800">
               {{ getLineDisplayLabel(item) }}
             </span>
-            <span class="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-[11px] font-bold uppercase tracking-wider">
+            <span class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-[11px] font-bold uppercase tracking-wider">
               {{ getCategoryName(item) }}
             </span>
           </div>
 
           <!-- Title & Description -->
-          <div class="space-y-2">
-            <h2 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white leading-tight tracking-tight">
+          <div class="space-y-1.5">
+            <h2 class="text-2xl sm:text-[26px] font-black text-gray-900 dark:text-white leading-tight tracking-tight">
               {{ item.name }}
             </h2>
 
             @if (item.description) {
-              <p class="text-sm sm:text-[15px] text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                 {{ item.description }}
               </p>
             }
           </div>
 
           <!-- Price & Availability -->
-          <div class="flex items-center justify-between gap-4 py-3.5 border-y border-gray-100 dark:border-gray-800">
+          <div class="flex items-center justify-between gap-4 py-2.5 border-y border-gray-100 dark:border-gray-800">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Precio</p>
-              <span class="text-3xl font-black text-waly-green dark:text-green-400 tracking-tight">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Precio</p>
+              <span class="text-2xl sm:text-3xl font-black text-waly-green dark:text-green-400 tracking-tight">
                 S/ {{ item.price | number:'1.2-2' }}
               </span>
             </div>
 
             <span
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
               [ngClass]="item.stock > 0
                 ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'
                 : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'"
@@ -399,20 +399,20 @@
 
           <!-- Health Benefits -->
           @if (item.benefits && item.benefits.length > 0) {
-            <div class="rounded-2xl bg-green-50/70 dark:bg-green-950/25 border border-green-200/70 dark:border-green-900/50 p-4 sm:p-5 space-y-3">
+            <div class="rounded-2xl bg-green-50/70 dark:bg-green-950/25 border border-green-200/70 dark:border-green-900/50 p-3.5 sm:p-4 space-y-2.5">
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-waly-green/15 text-waly-green dark:text-green-400 flex items-center justify-center text-xs font-black">
+                <span class="w-5 h-5 rounded-md bg-waly-green/15 text-waly-green dark:text-green-400 flex items-center justify-center text-[11px] font-black">
                   ✦
                 </span>
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-800 dark:text-green-300">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-gray-800 dark:text-green-300">
                   Beneficios para tu salud
                 </h3>
               </div>
 
-              <ul class="space-y-2.5">
+              <ul class="space-y-2">
                 @for (benefit of item.benefits; track $index) {
-                  <li class="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
-                    <span class="mt-0.5 w-5 h-5 rounded-full bg-waly-green/15 text-waly-green dark:text-green-400 flex items-center justify-center text-[11px] font-black shrink-0">
+                  <li class="flex items-start gap-2.5 text-xs sm:text-[13px] text-gray-700 dark:text-gray-200 leading-snug">
+                    <span class="mt-0.5 w-4 h-4 rounded-full bg-waly-green/15 text-waly-green dark:text-green-400 flex items-center justify-center text-[10px] font-black shrink-0">
                       ✓
                     </span>
                     <span>{{ benefit }}</span>
@@ -424,26 +424,26 @@
         </div>
 
         <!-- Quantity + Add to Cart + WhatsApp -->
-        <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+        <div class="space-y-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
           @if (item.stock > 0) {
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div class="inline-flex items-center justify-between sm:justify-center bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-1 shrink-0">
                 <button
                   type="button"
                   (click)="decrementQuickViewQty()"
                   [disabled]="quickViewQuantity <= 1"
-                  class="w-10 h-10 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
+                  class="w-9 h-9 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
                 >
                   −
                 </button>
-                <span class="w-10 text-center text-sm font-black text-gray-900 dark:text-white">
+                <span class="w-9 text-center text-sm font-black text-gray-900 dark:text-white">
                   {{ quickViewQuantity }}
                 </span>
                 <button
                   type="button"
                   (click)="incrementQuickViewQty()"
                   [disabled]="quickViewQuantity >= item.stock"
-                  class="w-10 h-10 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
+                  class="w-9 h-9 rounded-lg text-gray-800 dark:text-white hover:bg-white dark:hover:bg-gray-700 disabled:opacity-40 font-black text-base cursor-pointer transition-colors"
                 >
                   +
                 </button>
@@ -452,7 +452,7 @@
               <button
                 type="button"
                 (click)="addQuickViewToCart()"
-                class="flex-1 py-3.5 px-6 rounded-xl bg-waly-green hover:bg-green-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer whitespace-nowrap"
+                class="flex-1 py-3 px-5 rounded-xl bg-waly-green hover:bg-green-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer whitespace-nowrap"
               >
                 Agregar · S/ {{ (item.price * quickViewQuantity) | number:'1.2-2' }}
               </button>
@@ -462,7 +462,7 @@
               [href]="getQuickViewWhatsAppUrl(item)"
               target="_blank"
               rel="noopener noreferrer"
-              class="w-full py-3 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
+              class="w-full py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
             >
               Pedir directo por WhatsApp
             </a>
@@ -470,7 +470,7 @@
             <button
               type="button"
               disabled
-              class="w-full py-3.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 text-xs font-extrabold uppercase tracking-wider"
+              class="w-full py-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 text-xs font-extrabold uppercase tracking-wider"
             >
               Producto temporalmente agotado
             </button>
