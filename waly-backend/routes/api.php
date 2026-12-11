@@ -45,25 +45,35 @@ Route::middleware(['error.middleware'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/refresh', [AuthController::class, 'refresh']);
 
-        Route::get('/roles', [RoleController::class, 'index']);
+        // Clientes autenticados pueden registrar su propio pedido
+        Route::post('/sales', [SaleController::class, 'store']);
 
-        Route::get('/users', [UserController::class, 'index']);
-        Route::get('/users/{user}', [UserController::class, 'show']);
-        Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus']);
-        Route::delete('/users/{user}', [UserController::class, 'destroy']);
+        // Rutas exclusivas de Administrador (role_id = 1)
+        Route::middleware(['admin'])->group(function () {
+            Route::get('/roles', [RoleController::class, 'index']);
 
-        Route::post('/categories', [CategoryController::class, 'store']);
-        Route::put('/categories/{category}', [CategoryController::class, 'update']);
-        Route::patch('/categories/{category}', [CategoryController::class, 'update']);
-        Route::patch('/categories/{category}/status', [CategoryController::class, 'toggleStatus']);
-        Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+            Route::get('/users', [UserController::class, 'index']);
+            Route::get('/users/{user}', [UserController::class, 'show']);
+            Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus']);
+            Route::delete('/users/{user}', [UserController::class, 'destroy']);
 
-        Route::post('/products', [ProductController::class, 'store']);
-        Route::put('/products/{product}', [ProductController::class, 'update']);
-        Route::patch('/products/{product}', [ProductController::class, 'update']);
-        Route::patch('/products/{product}/status', [ProductController::class, 'toggleStatus']);
-        Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+            Route::post('/categories', [CategoryController::class, 'store']);
+            Route::put('/categories/{category}', [CategoryController::class, 'update']);
+            Route::patch('/categories/{category}', [CategoryController::class, 'update']);
+            Route::patch('/categories/{category}/status', [CategoryController::class, 'toggleStatus']);
+            Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 
-        Route::apiResource('sales', SaleController::class);
+            Route::post('/products', [ProductController::class, 'store']);
+            Route::put('/products/{product}', [ProductController::class, 'update']);
+            Route::patch('/products/{product}', [ProductController::class, 'update']);
+            Route::patch('/products/{product}/status', [ProductController::class, 'toggleStatus']);
+            Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+
+            Route::get('/sales', [SaleController::class, 'index']);
+            Route::get('/sales/{sale}', [SaleController::class, 'show']);
+            Route::put('/sales/{sale}', [SaleController::class, 'update']);
+            Route::patch('/sales/{sale}', [SaleController::class, 'update']);
+            Route::delete('/sales/{sale}', [SaleController::class, 'destroy']);
+        });
     });
 });

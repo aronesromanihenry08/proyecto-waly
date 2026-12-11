@@ -7,7 +7,7 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Nunca redirigir archivos estáticos (.js, .css, imágenes, fuentes) a index.html
+  # Nunca redirigir archivos estáticos (.js, .css, imágenes, fuentes, xml, txt) a index.html
   RewriteCond %{REQUEST_URI} !\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|json|map|xml|txt)$ [NC]
 
   # Redirigir rutas de navegación a index.html (Angular SPA)
@@ -15,6 +15,13 @@
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Cabeceras de seguridad HTTP (OWASP)
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
   <FilesMatch "^index\.html$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
